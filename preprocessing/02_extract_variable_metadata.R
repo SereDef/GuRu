@@ -4,28 +4,48 @@ library(dplyr)
 # library(haven)
 # library(purrr)
 
-last_datawiki_scrape <- (list.files('assets', pattern = 'datawiki_scrape_', 
+# na.strings matters here: 00_scrape_datawiki.py leaves a cell empty rather than
+# writing "NA", and read.csv would otherwise hand back "" instead of NA.
+last_datawiki_scrape <- (list.files('assets', pattern = 'datawiki_scrape_',
                                    full.names = TRUE) |> sort(decreasing = TRUE)
-                         )[1] |> read.csv()
+                         )[1] |> read.csv(na.strings = c('NA', ''))
 
-# TODO: compare with earlier lists and only parse files that are new 
+# TODO: compare with earlier lists and only parse files that are new
 
-new_files <- last_datawiki_scrape$file_name
+# The scraper classifies every wiki shop entry; only record_type "data" rows are
+# datasets to open. The rest are QC documents, syntax files, codebooks, and
+# entries the wiki gives no file name for.
+data_files <- last_datawiki_scrape |> filter(record_type == 'data')
 
-# TODO: implement file name cleaning / validator
+cli::cli_alert_info('{nrow(data_files)} data files out of {nrow(last_datawiki_scrape)} scraped rows')
 
-# e.g. too many files, duplicates [for now keep onlyone, then decide to keep one or resolve]
+# Structural problems with the names are flagged by the scraper, not fixed by it:
+# the names below are still exactly what the wiki shows, which is what we have to
+# match against storage.
+data_files |> filter(!is.na(name_problems)) |> count(name_problems, sort = TRUE)
+
+new_files <- data_files$file_name
+
+# Duplicates [for now keep only one, then decide to keep one or resolve]
 table(new_files)[table(new_files) > 1]
 
-# file extensions should be removed from the names in principle 
-table(tools::file_ext(new_files))
+# A handful of wiki entries carry the extension in the name; storage is matched
+# on the stem, so strip it here too.
+# Only a *known* extension is stripped: several file names legitimately contain
+# a dot (the protocol uses it for collections, e.g. Child_Counts.TMM.WIN_...),
+# and "drop everything after the last dot" turned those into "Child_Counts".
+known_ext <- c('sav', 'por', 'sas7bdat', 'dta', 'csv', 'tsv', 'txt', 'dat',
+               'xlsx', 'xls', 'rdata', 'rds', 'robject', 'parquet', 'zip',
+               'pdf', 'doc', 'docx', 'sps')
 
-# e.g clean up leftover file extensions
-strip_extension <- function(v) sub("\\.[^.]*$", "", v)
+strip_extension <- function(v) {
+  sub(sprintf('\\.(%s)$', paste(known_ext, collapse = '|')), '', v,
+      ignore.case = TRUE)
+}
 
 new_files <- strip_extension(unique(new_files))
 
-cli::cli_alert_info('{length(new_files)} files to parse')
+cli::cli_alert_info('{length(new_files)} unique file names to parse')
 
 # File storage (assumed up to date)
 file_storage <- "\\\\store/department/genr/isi-store/DATAMANAGEMENT/Datamanagement/Datasets/DATA_WIKI/Files/"

@@ -2,13 +2,15 @@
 # requires-python = ">=3.13"
 # dependencies = [
 #     "beautifulsoup4==4.13.4",
+#     "marimo>=0.26.0",
+#     "pandas==3.1.1",
 #     "requests==2.32.5",
 # ]
 # ///
 
 import marimo
 
-__generated_with = "0.14.17"
+__generated_with = "0.26.0"
 app = marimo.App(width="medium")
 
 
@@ -24,7 +26,8 @@ def _():
     import pandas as pd
 
     from pathlib import Path
-    from datetime import date
+    from datetime import date, datetime
+
     return (
         BeautifulSoup,
         ClassVar,
@@ -33,6 +36,7 @@ def _():
         asdict,
         dataclass,
         date,
+        datetime,
         pd,
         re,
         requests,
@@ -43,7 +47,11 @@ def _():
 def _(Path, date):
     # ── Constants ────────────────────────────────────────────────────────────────
 
-    OUTPUT_FILE = Path(__file__).parent.parent / f"assets/datawiki_scrape_{date.today():%Y%m%d}.csv" 
+    ASSETS = Path(__file__).parent.parent / "assets"
+
+    # The one output: data files only, pi / other_notes cleaned.
+    # Rewritten on every run; the inspection flags stay in this notebook.
+    OUTPUT_FILE = ASSETS / f"datawiki_scrape_{date.today():%Y%m%d}.csv"
 
     BASE_URL = "https://epi-wiki.erasmusmc.nl"
     WIKI_URL = f"{BASE_URL}/wiki/genrwiki/index.php?title=DataWiki_Generation_R"
@@ -105,42 +113,369 @@ def _(Path, date):
     )
 
 
-@app.cell
-def _(df):
-    df
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md(
+        r"""
+        ## 1. Records in
+
+        Straight off the wiki - needs network access to the Erasmus MC wiki, and
+        VPN if you are off site. `fetch_main_page` asserts on the response, so a
+        login redirect fails loudly rather than returning an empty scrape.
+        """
+    )
     return
 
 
 @app.cell
-def _(df):
-    n_parts = df["file_name"].str.split(" ").str.len()
+def _(DataRecord, GenRWikiScraper):
+    raw = DataRecord.to_dataframe(GenRWikiScraper().scrape())
 
-    # Rows with more than one part (i.e., contains at least one space)
-    multi_word = df[n_parts > 1]
+    print(f"scraped {len(raw)} records")
+    raw
+    return (raw,)
 
-    print(f"{len(multi_word)} rows have more than one group")
-    multi_word
+
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md(
+        r"""
+        ## 2. The rules
+
+        Everything you are likely to need to edit lives in the next cell.
+
+        **`record_type`** — not everything linked on a wiki shop page is a
+        dataset. Three kinds of entry are documentation *about* data:
+
+        | record_type | what it is |
+        |---|---|
+        | `qc_document`   | quality-control document (`QC_...`, `Quality Control Document ...`) |
+        | `syntax_script` | SPSS/R syntax or cleaning script (`syntax ...`, `script_...`) |
+        | `documentation` | codebook, cleaning log, filtering overview |
+        | `no_file_name`  | the wiki paragraph names no file at all |
+
+        Every row is written out; `record_type` is there to filter on. Patterns
+        are **anchored to the start of the name** on purpose: `Child_Response_*`,
+        `MRI9RESPONS_*`, `*selection*`, `*exclusionlist*`, `Zip_*` and
+        `filtered_FV_ps.Robject` are all real datasets that a looser pattern
+        would mislabel.
+
+        Two things to know when editing the patterns:
+
+        * `\b` does **not** fire before `_` (underscore is a word character), so
+          anchors use explicit `[\s_]` classes.
+        * For a one-off that no sensible pattern should carry, put the exact file
+          name in `RECORD_TYPE_OVERRIDES` instead of bending a regex.
+
+        **`pi`** holds names of people only, joined by `|`.
+
+        * `NOISE` (`General`) is dropped outright, from `pi` and `other_notes` alike.
+        * `PI_NOT_A_PERSON` (`TNO`, "available upon request…") moves to `other_notes`.
+        * `PI_CANONICAL` fixes spellings, reported in `pi_flags` so they can be
+          audited rather than trusted.
+
+        A `no_file_name` row keeps its `wiki_path`, which already describes it -
+        nothing is copied into `other_notes`.
+        """
+    )
     return
 
 
 @app.cell
-def _(DataRecord, GenRWikiScraper, OUTPUT_FILE):
-    # ── Entry point ──────────────────────────────────────────────────────────────
+def _(re):
+    # ── Which records are not data ───────────────────────────────────────────
+    NOT_DATA_RULES = [
+        ("qc_document", re.compile(
+            r"^\s*QC[\s_\-]"                    # QC_..., QC ..., QC-document_...
+            r"|^\s*QC[Dd]ocument"               # QCdocument_...
+            r"|^\s*Quality\s+Control[\s_]"      # Quality Control Document ...
+            r"|(?<![A-Za-z])QC[_\s]Document"    # ..._QC_Document_...
+        )),
+        ("syntax_script", re.compile(
+            r"^\s*(syntax|script)[\s_]", re.I,
+        )),
+        ("documentation", re.compile(
+            r"^\s*Cleaning[\s_]"                # cleaning logs
+            r"|explanation"                     # "... categorization explanation"
+            r"|^\s*Ranges en codes[\s_]"        # value-range codebooks
+            r"|^\d{6}_OVERVIEW_",               # 202408_OVERVIEW_FILTERING_...
+            re.I,
+        )),
+    ]
 
-    if __name__ == "__main__":
-        scraper = GenRWikiScraper()
-        records = scraper.scrape()
+    # Exact file names that the patterns get wrong, in either direction.
+    RECORD_TYPE_OVERRIDES: dict[str, str] = {
+        # "Some_File_20250101": "documentation",
+        # "QC_Actually_Data_20250101": "data",
+    }
 
-        # Save (tabular) output
-        df = DataRecord.to_dataframe(records)
-        df.to_csv(OUTPUT_FILE, index=False)
+    # ── File-name structure (flagging only, nothing is renamed) ──────────────
+    EXT = re.compile(r"\.(sav|txt|csv|xlsx|xls|dta|rdata|robject|zip|pdf|docx?)\s*$", re.I)
+    PARENS = re.compile(r"\([^)]*\)")
+    DATE8 = re.compile(r"(?<!\d)(\d{8})(?!\d)")
+    DATE_OTHER = re.compile(r"\d{1,2}[-/]\d{1,2}[-/]\d{2,4}|\d{1,2}[A-Za-z]{3}\d{4}")
 
-        print(f"\nTotal records: {len(records)}")
+    NAME_CHECKS = [
+        ("leading/trailing whitespace", lambda n: n != n.strip()),
+        ("trailing underscore", lambda n: n.rstrip().endswith("_")),
+        ("file extension in the name", lambda n: bool(EXT.search(n))),
+        ("parenthetical comment in the name", lambda n: bool(PARENS.search(n))),
+        ("contains spaces", lambda n: " " in n.strip()),
+        ("name repeated twice",
+         lambda n: len(n.split()) == 2 and n.split()[0] == n.split()[1]),
+    ]
 
-        for record in records:
-            print(record)
-            print("-" * 50)
-    return (df,)
+    # ── pi / other_notes ─────────────────────────────────────────────────────
+    PI_SPLIT = re.compile(r"\s*(?:,|/|;|&|\||\band\b)\s*", re.I)
+
+    # One phrasing for the three the wiki uses ("on" / "upon" / "by request")
+    DM_NOTE = "available on request from datamanagement"
+
+    # Carries no information - dropped from pi and from other_notes alike
+    NOISE = {"general"}
+
+    # Values that turn up in the pi column but are not a person - kept, but
+    # moved to other_notes
+    PI_NOT_A_PERSON = {
+        "tno": "TNO",
+        "available upon request from datamanagement": DM_NOTE,
+        "available on request from datamanagement": DM_NOTE,
+        "available by request from datamanagement": DM_NOTE,
+    }
+
+    # Wiki typos, corrected towards the dominant spelling in the same column
+    PI_CANONICAL = {
+        "manon hilligers": "Manon Hillegers",        # 5x vs 98x "Hillegers"
+        "liesbeth duyts": "Liesbeth Duijts",         # 3x vs 24x "Duijts"
+        "luba pardo cortes'": "Luba Pardo Cortes",   # stray apostrophe
+        "sita bierma - zeinstra": "Sita Bierma-Zeinstra",
+    }
+    return (
+        DATE8,
+        DATE_OTHER,
+        DM_NOTE,
+        EXT,
+        NAME_CHECKS,
+        NOISE,
+        NOT_DATA_RULES,
+        PARENS,
+        PI_CANONICAL,
+        PI_NOT_A_PERSON,
+        PI_SPLIT,
+        RECORD_TYPE_OVERRIDES,
+    )
+
+
+@app.cell
+def _(
+    DATE8,
+    DATE_OTHER,
+    DM_NOTE,
+    EXT,
+    NAME_CHECKS,
+    NOT_DATA_RULES,
+    PARENS,
+    PI_CANONICAL,
+    PI_NOT_A_PERSON,
+    PI_SPLIT,
+    RECORD_TYPE_OVERRIDES,
+    datetime,
+    pd,
+    raw,
+    re,
+):
+    def classify(name) -> str:
+        """record_type for one file name."""
+        if not name or pd.isna(name):
+            return "no_file_name"
+        name = str(name)
+        if name in RECORD_TYPE_OVERRIDES:
+            return RECORD_TYPE_OVERRIDES[name]
+        for record_type, pattern in NOT_DATA_RULES:
+            if pattern.search(name):
+                return record_type
+        return "data"
+
+    def _is_date(text: str, fmt: str) -> bool:
+        try:
+            datetime.strptime(text, fmt)
+            return True
+        except ValueError:
+            return False
+
+    def check_name(name) -> tuple[list[str], str]:
+        """Return (problems, the YYYYMMDD date if one could be read)."""
+        if not name or pd.isna(name):
+            return ["no file name"], ""
+
+        name = str(name)
+        problems = [label for label, failed in NAME_CHECKS if failed(name)]
+        stem = EXT.sub("", PARENS.sub("", name)).strip()
+
+        match = DATE8.search(stem)
+        if not match:
+            problems.append("non-ISO date (not YYYYMMDD)" if DATE_OTHER.search(stem)
+                            else "no YYYYMMDD date")
+            return problems, ""
+
+        file_date = match.group(1)
+        if not _is_date(file_date, "%Y%m%d"):
+            # The legacy wiki convention was DDMMYYYY - say so, rather than
+            # just calling the date invalid.
+            problems.append(
+                f"date {file_date} is DDMMYYYY (legacy), not YYYYMMDD"
+                if _is_date(file_date, "%d%m%Y")
+                else f"date {file_date} is not a valid date in any known format"
+            )
+            return problems, ""
+
+        if not stem.rstrip("_ ").endswith(file_date):
+            problems.append("date is not the last element")
+        if (n_parts := len(stem.split("_"))) != 4:
+            problems.append(f"{n_parts} underscore-separated parts, expected 4")
+        return problems, file_date
+
+    def clean_pi(value) -> tuple[str, list[str], list[str]]:
+        """Return (names joined by ' | ', notes to move out, flags)."""
+        if not value or pd.isna(value):
+            return "", [], []
+        people, moved, flags = [], [], []
+        for token in PI_SPLIT.split(str(value)):
+            token = token.strip().strip(".,;:'\"")
+            if not token:
+                continue
+            key = token.lower()
+            if key in NOISE:
+                flags.append(f"dropped from pi: {token!r}")
+            elif key in PI_NOT_A_PERSON:
+                moved.append(PI_NOT_A_PERSON[key])
+                flags.append(f"moved out of pi: {PI_NOT_A_PERSON[key]!r}")
+            else:
+                if key in PI_CANONICAL:
+                    flags.append(f"corrected spelling: {token!r} -> {PI_CANONICAL[key]!r}")
+                    token = PI_CANONICAL[key]
+                if token not in people:
+                    people.append(token)
+        return " | ".join(people), moved, flags
+
+    def _trim(text: str) -> str:
+        """Drop trailing separators, but keep a quote that closes an opening one.
+
+        "Request from DM '"        -> one apostrophe, unbalanced -> strip
+        "Available at '\\\\x\\y'"  -> two apostrophes, balanced  -> keep
+        """
+        text = text.strip().rstrip(";, \t")
+        if text and text[-1] in "'\"" and text.count(text[-1]) % 2 == 1:
+            text = text[:-1].rstrip(";, ")
+        return text
+
+    def clean_notes(value, moved) -> str:
+        notes = []
+        if value and not pd.isna(value):
+            # "Request from DM" is the parser's own label - say what it means
+            text = re.sub(r"^Request from DM\b[\s;'\"]*", DM_NOTE,
+                          _trim(re.sub(r"\s+", " ", str(value))))
+            if text:
+                notes.append(text)
+        notes += [note for note in moved if note not in notes]
+        return "; ".join(note for note in notes if note.lower() not in NOISE)
+
+    def analyse(row) -> dict:
+        """Cleaned pi / other_notes plus the inspection flags, for one record."""
+        problems, file_date = check_name(row.file_name)
+        pi, moved, pi_flags = clean_pi(row.pi)
+        return {
+            "pi": pi,
+            "other_notes": clean_notes(row.other_notes, moved),
+            "record_type": classify(row.file_name),
+            # NA when the name is fine, so the column reads as "problems only"
+            "name_problems": "; ".join(problems) or None,
+            "name_ok": not problems,
+            "file_date": file_date,
+            "pi_flags": "; ".join(pi_flags),
+        }
+
+    flagged = raw.assign(
+        **pd.DataFrame([analyse(r) for r in raw.itertuples()], index=raw.index)
+    )
+    flagged
+    return (flagged,)
+
+
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md(
+        r"""
+        ## 3. Inspect
+
+        These flags exist only here - they are not written to the CSV. Use them to
+        decide what still needs cleaning, then extend the rules above.
+        """
+    )
+    return
+
+
+@app.cell
+def _(flagged, mo):
+    _data = flagged.record_type == "data"
+    mo.vstack([
+        mo.md(
+            f"**{_data.sum()}** of **{len(flagged)}** rows are datasets; the rest "
+            f"are documentation about data. **{(~flagged.name_ok & _data).sum()}** "
+            f"of the datasets have a structural problem in their name."
+        ),
+        flagged.record_type.value_counts().to_frame("n"),
+    ])
+    return
+
+
+@app.cell
+def _(flagged, mo):
+    mo.ui.tabs({
+        "not data": flagged[flagged.record_type != "data"][
+            ["file_name", "record_type", "wiki_path", "other_notes"]
+        ],
+        "data, but name is off": flagged[
+            (flagged.record_type == "data") & ~flagged.name_ok
+        ][["file_name", "name_problems", "data_type", "wiki_path"]],
+        "pi changed": flagged[flagged.pi_flags != ""][
+            ["file_name", "pi", "pi_flags", "other_notes"]
+        ],
+        "pi after cleaning": flagged.loc[flagged.pi != "", "pi"]
+            .value_counts().to_frame("n"),
+        "other_notes after cleaning": flagged.loc[flagged.other_notes != "", "other_notes"]
+            .value_counts().to_frame("n"),
+    })
+    return
+
+
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md(
+        r"""
+        ## 4. Records out
+
+        `datawiki_scrape_<today>.csv` - **every** scraped row, with the original
+        columns, a cleaned `pi` / `other_notes`, and two columns to filter on:
+
+        * `record_type` - `data`, or why the row is not a dataset
+        * `name_problems` - empty when the name is fine, otherwise what is wrong
+
+        Rewritten on every run. The remaining flags (`name_ok`, `file_date`,
+        `pi_flags`) stay in this notebook.
+        """
+    )
+    return
+
+
+@app.cell
+def _(DataRecord, OUTPUT_FILE, flagged):
+    output = flagged[[*DataRecord.COLUMNS, "record_type", "name_problems"]]
+    output.to_csv(OUTPUT_FILE, index=False)
+
+    print(f"{len(output)} rows -> {OUTPUT_FILE}")
+    output
+    return (output,)
 
 
 @app.cell
@@ -186,6 +521,7 @@ def _(ClassVar, Optional, asdict, dataclass, pd):
         @staticmethod
         def to_dataframe(records: list["DataRecord"]) -> pd.DataFrame:
             return pd.DataFrame([asdict(r) for r in records], columns=DataRecord.COLUMNS)
+
     return (DataRecord,)
 
 
@@ -300,7 +636,7 @@ def _(
             return -1, ""
 
 
-        def parse_direct_download(self, p) -> tuple[str, str, Optional[str]]:
+        def parse_direct_download(self, p) -> tuple[str, str, str, Optional[str]]:
             """Returns (file_name, pi, other_notes, url)."""
             raw = self._text(p)
 
@@ -317,7 +653,7 @@ def _(
 
             return name, pi, notes, url
 
-        def parse_dm_request(self, p) -> tuple[str, str]:
+        def parse_dm_request(self, p) -> tuple[str, str, str]:
             """Returns (file_name, pi, other_notes)."""
             raw = self._text(p)
             idx, trigger = self._find_dm_trigger(raw.lower())
@@ -346,7 +682,7 @@ def _(
             name = raw[:match.start()].strip().rstrip(",. ")
             return name, self._extract_pi(raw)
 
-        def parse_local_path(self, p) -> tuple[str, str]:
+        def parse_local_path(self, p) -> tuple[str, str, str]:
             """Returns (file_name, pi, other_notes) for paragraphs containing a UNC network path."""
             raw = self._text(p)
 
@@ -372,10 +708,10 @@ def _(
             name = self._strip_pi(pre).rstrip(f",. {quotes}(")
 
             suffix_clean = self._strip_pi(suffix)
-        
+    
             # Clean up the note: keep full path including closing ) if present
             other_notes = f"Available at '{path}' {suffix_clean}"
-        
+    
             return name, pi, other_notes
 
 
@@ -452,11 +788,11 @@ def _(
                 name, pi, notes = par.parse_dm_request(p)
                 return DataRecord(**context, 
                                   file_name=name, pi=pi, other_notes=notes)
-        
+    
             if clf.is_local_path(p):
                 name, pi, notes = par.parse_local_path(p)
                 return DataRecord(**context, file_name=name, pi=pi, other_notes=notes)
-        
+    
             if clf.is_pi_only(p):
                 name, pi = par.parse_pi_only(p)
                 return DataRecord(**context, file_name=name, pi=pi)
