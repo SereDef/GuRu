@@ -22,6 +22,15 @@ SUBSETS = [
      'Describe the questionnaires and observational measures collected.'),
 ]
 
+# Optional figures shown below the text of a subset page: key -> (file in www/, alt text)
+FIGURES = {
+    'omics': ('genr_epigenetic_data.png',
+              'Overview of the Generation R DNA methylation data: 7143 observations from 2533 individuals. '
+              'Top: histograms of gestational age at birth and of age at the later time points, coloured by '
+              'array (450k, EPICv1, EPICv2). Bottom: number of individuals with each combination of repeated '
+              'measures. Samples per time point: birth 2512, age 5 1144, age 9 1233, age 13 1196, age 17 949.'),
+}
+
 
 def _subset_card(key, title, icon):
     """A big clickable card that opens the matching subset page."""
@@ -33,6 +42,11 @@ def _subset_card(key, title, icon):
 
 def _subset_panel(key, title, icon, placeholder):
     """One hidden panel per subset, with a back link to the landing view."""
+    figure = []
+    if key in FIGURES:
+        src, alt = FIGURES[key]
+        figure = [ui.img(src=src, alt=alt, class_='datadive-figure')]
+
     return ui.nav_panel(
         title,
         ui.input_action_link(id=f'{page_id}_back_{key}',
@@ -40,6 +54,7 @@ def _subset_panel(key, title, icon, placeholder):
                              class_='datadive-back'),
         ui.h3(ui.TagList(icon_svg(icon), ' ', title), style='color: var(--genr-blue); margin-top: 10px;'),
         ui.markdown(placeholder),
+        *figure,
         value=key)
 
 

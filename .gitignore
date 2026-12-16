@@ -6,3 +6,6 @@ definitions/.DS_Store
 
 .vscode/
 .Rproj.user
+
+
+*/__marimo__/

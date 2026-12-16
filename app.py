@@ -64,7 +64,7 @@ app_ui = ui.page_fluid(
 
 def server(input, output, session):
 
-    welcome_reactivity(input, output)
+    welcome_reactivity(input, output, session)
 
     overview_reactivity('questionnaire', label = 'Questionnaires')
     overview_reactivity('measurements', label = 'Measurements')

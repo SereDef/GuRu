@@ -13,10 +13,14 @@ format:
 
 Documentation for **file name formatting** and **data storage guidelines** for Generation R. 
 
+:::{.callout-important}
+This protocol does not (currently) include definitions for **Generation R NEXT**.
+:::
+
 ## General guidelines for structuring data into files
 
-1. **Grouping measures into files**: each fle should contain a <ins>*minimal* variable set</ins> (e.g. a single section, measure, time-point /assessment), avoid combining multiple measurement waves or assessments, unless necessary (PI approve variable grouping)
-2. Each files should contain the relevant *age at measurement* variable(s)
+1. **Grouping measures into files**: each file should contain a <ins>*minimal* variable set</ins> (e.g. a single section, measure, time-point / assessment), avoid combining multiple measurement waves or assessments, unless necessary (PI approve variable grouping)
+2. Each file should contain the relevant *age at measurement* variable(s)
 3. During cleaning, enforce <ins>labels</ins> for **values**, **variables** and ***files***. You can create a file label in SPSS like so:
 
     ```{}
@@ -66,7 +70,7 @@ Used in:
 :::{.column width=25%}
 `<date>`
 
-Last update 
+Last update
 
 format: **YYYYMMDD**
 :::
@@ -89,29 +93,69 @@ Should be a *unique sample size indicator*: i.e. holds info about data-type, tim
 
 [**Time**]{.green}
 
-* based on (rounded) **median child age** at measurement
+* based on (rounded) **median child age** at measurement, using a <ins>custom rounding threshold</ins> of **0.6** (i.e. we round *up* if age $\geq .6$  and *down* if age $< .6$).
+  - Exceptions: ages expressed in months (`02mo` is 2.8 months, `qum12mo2` is 12.9, `qum30mo` is 30.7, `24mo` is 25.1, `36mo` is 37.3, `48mo` is 51.1) + `quc13yr2` is 13.7 years
 * format: 2 digits (e.g. `06`)
 * *scale*: 
   - `wg` (weeks gestation) for prenatal measures 
-  - `mo` (months old) for postnatal measures until 4 years 
+  - `mo` (months old) for postnatal measures until 4 years
   - `yr` (years old) from 4 years onwards
 * exception: `Intake` (~12wg but variable) and `Birth`
 
 > *Non-unique* data-type + time instances append a count: e.g. `qumIntake1`, `qumIntake2`
 
-[**Sub-samples**]{.green} / [**subsets** [by *design*]]{.green}
+::: {.callout-caution title="Median age ≠ the age in the wiki label"}
+The wiki names waves after the **nominal / invitation** age, the protocol after the **median age at measurement**. This typically means the waves shift by one year, e.g.:
 
-Special visits and "sub-studies" (i.e. subsets of participants with <ins>selection criteria</ins>) are indicated by a dedicated `sub<Name>-` specifier: 
+e.g. 
+
+| old wiki `<wave>` | protocol | n |
+|---|---|--:|
+| `Cordblood` | $\rightarrow$ `blcBirth` | 8 |
+| `FocusVisit48M` / `HomeVisit04Y` | $\rightarrow$ `48mo` | - |
+| `Blood05Y` / `Urine05Y` / `Hair05Y` | $\rightarrow$ `blc06yr` / `urc06yr` / `hac06yr` | 23 |
+| `Blood09Y` / `Quest09Y` / `MRI9` | $\rightarrow$ `blc10yr` / `qu.10yr` / `vic10yr` | - |
+| `Visit17Y` / `App17Y` / `MRI17` | $\rightarrow$ `vic18yr` / `subApp-rec18yr` / `vic19yr` | - |
+| `Saliva14M` | $\rightarrow$  `subFocus-sac14mo` or `sah14mo` [salivette?]{.orange} | 1 |
+
+
+: {tbl-colwidths="[36,52,12]"}
+:::
+
+[**Collections** / **aggregate** measures]{.green}
+
+Collection of multiple measures are indicated with a `.` and linked to controlled vocabulary
+
+* over <ins>time</ins>: e.g. `qu.Preg`, `vi.Preg`, `qu.01-10yr`, `subFocus-vi.01-12mo`. Biosamples take the same form, e.g.
+
+| old wiki `<wave>` | protocol | n |
+|---|---|--:|
+| `Family_GeneralData_Pregnancy` | $\rightarrow$ `ms.Preg` (multiple sources) | 1 |
+| `Family_GeneralData_0-17Years` | $\rightarrow$ `ms.Birth-18yr` | 1 |
+| `BloodPregnancy` | $\rightarrow$ `bl.Preg` [aggr. of `blmIntake` + `blm20wg`] | 21 |
+| `UrinePregnancy` | $\rightarrow$ `ur.Preg` [aggr. of `urmIntake` / `urm20wg` / `urm30wg`] | 8 |
+| `Blood09-13Y`, `ALL` | $\rightarrow$ `bl.10-14yr`/ `bl.Birth-18yr` (a DNAm release across every draw) | - |
+| `Swab0-3Y` | $\rightarrow$ `subFocus-ns.01-36mo` (microbiome) | - |
+
+: {tbl-colwidths="[26,66,8]"}
+
+* over <ins>data types</ins>: generic `ms.Preg-18yr` ([multiple sources]{.orange}) or specific tags e.g. consultatiebureau data + questionnaire report (south): `GGD.02-48mo`
+* over <ins>reporters</ins>: e.g. mother + partner reports: `qu.10yr`
+
+[**Sub-samples**]{.green} / [**subsets**]{.green}
+
+Special visits and "sub-studies" (i.e. subsets of participants with <ins>selection criteria</ins> who are subsets *by design*) are indicated by a dedicated `sub<Name>-` specifier: 
 
 *  **Focus cohort**: e.g. `subFocus-vim32wg`
+*  **CBCL screening** `subPsych-vih07yr` (Screen-positive + screen-negative controls based on the CBCL 6yr total scale (85th percentile) and syndrome scales (98th percentile) were visited at home for the DISC-IV / DISC-YC diagnostic interview + SCQ)
 *  **MRI substudy**: `subMRI-vic08yr` 
 *  **Sleep study**: (note: *bimodal age*)  `subSleep-rec11yr`, `subSleep-qum11yr` or `subSleep-rec10-14yr` 
-*  **App** ("tracking teens"?) `subApp-rec13yr`, `subApp-rec17yr` 
-*  **COVID** / *coKids* (long covid?) `subCOVID-quc13yr`
+*  **App** ("tracking teens") `subApp-rec13yr`, `subApp-rec18yr` 
+*  **COVID** / *coKids* (long covid?) `subCOVID-quc16yr`, `subCOVID-quc17yr1`...
 *  **BLBC** study? `subBLBC-[...]`
 *  other? 
 
-Other *"unintended subsets"* (i.e. specific measures within visits (e.g. ultrasound, DXA, MRI, FeNO) or metrics extracted from biosamples (e.g. DNA, DNAm...), for which sample size is smaller for logistic or consent reasons, but no explicit selection criteria was applied) 
+Other *"unintended subsets"* (i.e. specific measures within visits (e.g. ultrasound, DXA, MRI, FeNO) or metrics extracted from biosamples (e.g. DNAm, miRNA...), for which sample size is smaller for logistic or consent reasons, but no explicit selection criteria was applied) 
 
 - [x] are indicated in the `<content>` portion of the filename: 
   - e.g. `Fetal_KidneyUltrasound_vimIntake`, `Mother_FatMass-DXA_vim14yr`, `Child_BrainMRI_vic10yr` or `Child_CorticalSegmentation-BrainMRI_vic10yr`
@@ -119,18 +163,50 @@ Other *"unintended subsets"* (i.e. specific measures within visits (e.g. ultraso
 - [ ] [are indicated by a `-<subset>` tab after main wave specifier: ]{.grey}
   - [e.g. `Fetal_Kidney_vimIntake-US`, `Mother_FatMass_vim14yr-DXA`, `Child_Brain_vic10yr-MRI` or `Child_CorticalSegmentation_vic10yr-BrainMRI`]{.grey}
 
-*Questionnaire sections* ([add specifier to wave?]{.orange}):
+Processing steps / releases or platforms should be also all be kept in content: 
 
-*  e.g. `Mother_G07-10_GR1001` $\rightarrow$ `Partner_Lifestyle_qumIntake-G`
+  - e.g. `Child_miRNA_counts_TMM_WIN_logCPM` $\rightarrow$ `Child_miRNA-TMM-win-logCPM_blcBirth`, 
+  `GENR_450kmeth_release2_birth_Baluski` $\rightarrow$ `Child_DNAm450K-Bakulski-Release2_blcBirth`,
+  `Child_DNAmRelease4SelectionFile_Birth_inclBridges` $\rightarrow$  `Child_DNAmSelectionFile-inclBridges-Release4_blcBirth`
+
+:::{.callout-important title="Exception (?): genetic data / metabolomics"}
+
+`<wave>` should provide a *unique sample size indicator*, but for **genotyping** sample identity is not tied to the blood draw (that is biologically irrelevant) but rather to the array/release:
+
+| wiki tag | what it actually is | whose DNA | n | files |
+|---|---|---|--:|--:|
+| `Tagman` | **TaqMan** [[*todo: fix spelling]]{.grey} - PCR allelic-discrimination *assay* (a handful of named candidate variants per file) | 6 child, 2 parents | ~5,680 | 8 |
+| `GSA` | Illumina **Global Screening Array** (`GSA2022`) | parents | ≤11,666 | 7 |
+| `GWAv3` | label: *"GENR **610K & 660W** array"* | child | 5,696 | 7 |
+| `GWAv4` | label: *"GENR **GSA-MD array (version 2)**"* | child | 1,802 | 5 |
+
+: {tbl-colwidths="[11,42,15,11,8]"}
+
+Moving the platform into `<content>` and putting a draw in `<wave>` would discard the only variable that carries the sample size.
+
+- [X] `sub<Platform>-` prefix: `Child_Cortisol_subTaqMan_<date>` `Child_Selection-PCA_subGWAv3`[the genotyped set *is* a subsample (consent + DNA available + passed QC)]{.grey} $\rightarrow$ **documented exception**
+- [ ] collection over draws + platform tag: `Child_SelectionPCA_blc.Birth-10yr-GWAv3_20251014`
+- [ ] assay in `<content>`: `Child_GlucocorticoidReceptor-TaqMan_blcBirth` [reads best, but `<wave>` then says nothing about sample size]{.grey}
+
+> **GSA is not an accurate label.**: `GWAv4` is *also* a GSA-family array (GSA-MD v2). Rename the parent run (`GSAparent`?), or drop the tag and let `<subject>` distinguish, e.g. `Parent_SelectionFile_Genotype`, `Child_SelectionFile_Genotype3`, `Child_SelectionFile_Genotype4`
 
 
-[**Collections** / **aggregate** measures]{.green}
+> **Ancestry subsets in the content?** e.g `Child_SelectionFile-NonEU_Genotype3`, `Child_PCA-SelectionFile-EU_Genotype4` European / non-European are *post-hoc analysis subsets defined by genetic ancestry*, not by design, they are therefore treated as "unintended subsets"
 
-Are indicated with a `.` and linked to controlled vocabulary
+> **`Parent` is not in documented `<subject>` vocabulary** $\rightarrow$ Split into `Mother` / `Partner`, and use `Family` only for trios?
 
-* over <ins>time</ins>: e.g. `qu.Preg`, `vi.Preg`, `qu.0-10yr`, `subFocus-vi.01-12mo` ?
-* over <ins>data types</ins>: generic `ms.Preg-18yr` ([multiple sources]{.orange}) or specific tags e.g. consultatiebureau data + questionnaire report (south): `GGD.02-48mo`
-* over <ins>reporters</ins>: e.g. mother + partner reports: `qu.10yr`
+> **Metabolomics** (potentially) has the same structural problem: different platforms sampled for the same draw = different samples/ (Munchen / NIH / Finland / Nightingale)??.
+:::
+
+[*Questionnaire sections*]{.green}
+
+- [ ] [are indicated in the `<content>` portion of the filename:]{.grey}
+  - [e.g. `Child_E.CBCL_qum14yr1`, `Partner_G.BSI_qup20wg`]{.grey}
+
+- [X] are indicated by a `-<subset>` tab after main wave specifier: 
+  - e.g. `Child_CBCL_qum14yr1-E`, `Partner_BSI_qup20wg-G`
+
+Either way the section letter alone must never be the `<content>` (e.g.`Mother_D1-8_...`) as these carry no useful information.
 
 ["**Addional info**" measures]{.grey} 
 
@@ -195,19 +271,19 @@ Are indicated with a `.` and linked to controlled vocabulary
 
 **Questionnaires**
 
-* `qum02mo1` (questionnaire mother ~ 2 months) [GR1018] [*about child]{.grey}
-* `qum02mo2` (questionnaire mother ~ 2 months) [GR1019] [*about self]{.grey}
-* `qum06mo1` (questionnaire mother ~ 6 months) [GR1024] [*about self]{.grey}
-* `qum06mo2` (questionnaire mother ~ 6 months) [GR1025] [*about child]{.grey}
+* `qum02mo1` (questionnaire mother ~ 2.8 months) [GR1018] [*about child]{.grey}
+* `qum02mo2` (questionnaire mother ~ 2.8 months) [GR1019] [*about self]{.grey}
+* `qum06mo1` (questionnaire mother ~ 6.3 months) [GR1024] [*about self]{.grey}
+* `qum06mo2` (questionnaire mother ~ 6.3 months) [GR1025] [*about child]{.grey}
 * `qum12mo1` (questionnaire mother ~ 1 year) [GR1028]
-* `qum12mo2` (questionnaire mother ~ 1 year) [GR1060] [*diet]{.grey} [\*subsample?]{.orange}
-* `qum18mo` (questionnaire mother ~ 1.5 years) [GR1029]
-* `qum24mo` (questionnaire mother ~ 2 years) [GR1032]
+* `qum12mo2` (questionnaire mother ~ 12.9 months (1 year)) [GR1060] [*diet]{.grey} [\*subsample?]{.orange}
+* `qum18mo` (questionnaire mother ~ 18.1 months (1.5 years)) [GR1029]
+* `qum24mo` (questionnaire mother ~ 24.2 months (~ 2 years)) [GR1032]
 * `subFocus-qum24mo` (questionnaire mother ~ 2 years - [focus cohort?]{.orange}) [GR1064] [*diet]{.grey} [\*subsample]{.grey}
-* `qum30mo` (questionnaire mother ~ 2.5 years) [GR1062] [*interview / task]{.grey}
-* `qum36mo` (questionnaire mother ~ 3 years) [GR1065] 
-* `qup36mo` (questionnaire partner ~ 3 years) [GR1066] 
-* `qum48mo` (questionnaire mother ~ 4 years) [GR1067] 
+* `qum30mo` (questionnaire mother ~ 30.7 months (2.5 years)) [GR1062] [*interview / task]{.grey}
+* `qum36mo` (questionnaire mother ~ 36.2 months (3 years)) [GR1065] 
+* `qup36mo` (questionnaire partner ~ 36.3 months (3 years)) [GR1066] 
+* `qum48mo` (questionnaire mother ~ 48.3 months (4 years)) [GR1067] 
 
 **Records** [[GGD data]]{.grey}
 
@@ -240,12 +316,12 @@ Are indicated with a `.` and linked to controlled vocabulary
 
 **Biosamples**
 
-* `subFocus-nsc01mo` (nasal swab child ~ 6 weeks) [[bacterial colonization]]{.grey}
-* `subFocus-nsc06mo` (nasal swab child ~ 6 months) 
-* `subFocus-nsc14mo` (nasal swab child ~ 1 year) 
-* `subFocus-nsc24mo` (nasal swab child ~ 2 years) 
-* `subFocus-nsm24mo` (nasal swab [mother (?)]{.orange} ~ 2 years)
-* `subFocus-nsc36mo` (nasal swab child ~ 3 years)
+* `subFocus-nsc01mo` (nasal swab child ~ 6.4 weeks (1.5 months)) [[bacterial colonization]]{.grey}
+* `subFocus-nsc06mo` (nasal swab child ~ 6.3 months) 
+* `subFocus-nsc14mo` (nasal swab child ~ 14.5 months (1 year)) 
+* `subFocus-nsc24mo` (nasal swab child ~ 25.1 months (2 years)) 
+* `subFocus-nsm24mo` (nasal swab mother ~ 2 years)
+* `subFocus-nsc36mo` (nasal swab child ~ 37.3 months (3 years))
 * `subFocus-blc06mo` (blood child ~ 6 months) [*subsample? (~30% consent)]{.orange}
 * `subFocus-blc14mo` (blood child ~ 1 year) [*subsample? (~30% consent)]{.orange}
 * `subFocus-blc24mo` (blood child ~ 2 years) [*subsample? (~30% consent)]{.orange}
@@ -261,30 +337,35 @@ Are indicated with a `.` and linked to controlled vocabulary
 
 **Questionnaires**
 
-* `qum06yr1` (questionnaire mother ~ 6 years) [GR1075] [*before visit]{.grey}
+* `qum06yr1` (questionnaire mother ~ 5.9 years) [GR1075] [*before visit]{.grey}
 * `qum06yr2` (questionnaire mother ~ 6 years) [GR1076] [*sent home after visit]{.grey}
-* `qut07yr` (questionnaire teacher ~ 7 years) [GR1079] [*TRF]{.grey} [why is this marked as 2008-2012?]{.orange}
+* `qut06yr` (questionnaire teacher ~ 6.3 years) [GR1079] [*TRF 2008-2012, spans 4 to 10 years]{.grey}
 * `qum08yr` (questionnaire mother ~ 8 years) [GR1080] [*diet]{.grey}
+
+**Home visits** 
+
+* `subPsych-vih07yr` (visit home ~ 6.7 years) [SCQ]
 
 **Center visits** 
 
-* `vic06yr` (visit child ~ 6 years) [--> <ins>not</ins> a home visit, right? correct wiki]{.orange}
+* `vic06yr` (visit child ~ 6 years)
 * `vim06yr` (visit mother ~ 6 years)
 * `subMRI-vic08yr` (visit child ~ 8 years - MRI subsample)
 
 **Biosamples**
 
-* `blc06yr` (blood child ~ 6 years) [[DNAm]]{.grey}
+* `blc06yr` (blood child ~ 6 years) [[DNAm, Metabolomics (Nightingale)]]{.grey}
 * `blm06yr` (blood mother ~ 6 years)
 * `hac06yr` (hair child ~ 6 years) [*subsample (40%)]{.orange}
 * `ham06yr` (hair mother ~ 6 years) [*subsample (30%)]{.orange}
 * `urc06yr` (urine child ~ 6 years)
-* `nsc06yr` (nasal swab child ~ 6 years)
-* `sac06yr` (saliva child ~ 6 years) [[Saliva dairy (cortisol)?]]{.grey}
+* `nsc06yr` (nasal swab child ~ 6 years) [microbiome]
+* `sac06yr` (saliva child ~ 6 years) [[Saliva diary (cortisol)?]]{.grey}
 
 **Records**
 
 * `zch06yr` (zip code home ~ 6 years)
+* `exc08yr` (external (school) record child ~ 7.7 years) [Peers, 3 waves]
 
 :::
 
@@ -292,81 +373,119 @@ Are indicated with a `.` and linked to controlled vocabulary
 
 **Questionnaires**
 
-* `qum10yr1` (questionnaire mother ~ 10 years) [GR1081]
-* `qum10yr2` (questionnaire mother ~ 10 years) [GR1082]
-* `qup10yr` (questionnaire partner ~ 10 years) [GR1083]
-* `quc10yr` (questionnaire child ~ 10 years) [GR1084]
+* `qum10yr1` (questionnaire mother ~ 9.7 years) [GR1081]
+* `qum10yr2` (questionnaire mother ~ 9.8 years) [GR1082]
+* `qup10yr` (questionnaire partner ~ 9.7 years) [GR1083]
+* `quc10yr` (questionnaire child ~ 9.8 years) [GR1084]
 
 **Center visits** 
 
-* `vic10yr` (visit child ~ 10 years)
-* `vim10yr` (visit mother ~ 10 years)
+* `vic10yr` (visit child ~ 9.7 years) -- 2 visits??
+    - CardiacMRI, BrainMRI (~ 9.9 years) (+GR1098 questionnaire administered at the scanner)
+* `vim10yr` (visit mother ~ 9.7 years)
 
 
 **Biosamples**
 
-* `blc10yr` (blood child ~ 10 years) [[DNAm]]{.grey}
-* `blm10yr` (blood mother ~ 10 years)
-* `hac10yr` (hair child ~ 10 years)
-* `ham10yr` (hair mother ~ 10 years)
-* `urc10yr` (urine child ~ 10 years)
-* `urm10yr` (urine mother ~ 10 years)
-* `nsc06yr` (nasal swab child ~ 10 years)
-* `fec06yr` (faeces child ~ 10 years) 
+* `blc10yr` (blood child ~ 9.7 years) 
+    - [[DNAm, Metabolomics, RNAseq]]{.grey}
+* `blm10yr` (blood mother ~ 9.7 years)
+* `hac10yr` (hair child ~ 9.7 years)
+* `ham10yr` (hair mother ~ 9.7 years)
+* `urc10yr` (urine child ~ 9.7 years)
+* `urm10yr` (urine mother ~ 9.7 years)
+* `nsc10yr` (nasal swab child ~ 9.7 years)
+* `fec10yr` (faeces child ~ 9.7 years) [[gut microbiome]]{.grey}
+* `sac10yr`? [mouth microbiome is filed under Microbiome - which sample?]{.orange}
 
 **Records**
 
-* `exc11yr-CITO` ?? [CITO?]{.orange}
-* `subSleep-rec11yr` [**sleep study** + accelerometer 11-14yrs in 2 waves check actual median]{.orange} 
+* `exc12yr` (external record child) [= CITO combined with questionnaire?]{.orange}
+* `subSleep-rec11yr` [**sleep study** + accelerometer 11-14yrs in 2 waves check actual median]{.orange}
+* `zch10yr` (zip code home ~ 10 years) [[neighbourhood SES]]{.grey}
 
 :::
 
-:::{.callout-warning title="13-16 years" collapse="true"}
+:::{.callout-warning title="13-17 years" collapse="true"}
+
+Wiki branch **"Focus op 13"** (99 data files). Despite the name this is the *whole-cohort* ~14-year assessment, not a Focus sub-study.
 
 **Questionnaires**
 
-* `qum14yr1` (questionnaire mother ~ 14 years) [GR1093]
-* `qum14yr2` (questionnaire mother ~ 14 years) [GR1094]
-* `quc14yr1` (questionnaire child ~ 14 years) [GR1095]
-* `quc14yr2` (questionnaire child ~ 14 years) [GR1096]
-* COVID questionnaires???
+* `qum13yr1` (questionnaire mother ~ 13.5 years) [GR1093] [[sections B, C, D, E, F, G, H, I]]{.grey}
+* `qum13yr2` (questionnaire mother ~ 13.5 years) [GR1094] [[sections B, C, E, F, I]]{.grey}
+* `quc13yr1` (questionnaire child ~ 13.5 years) [GR1095] [[sections A-G]]{.grey}
+* `quc13yr2` (questionnaire child ~ 13.7 years) [GR1096] [[sections A-G]]{.grey}
+* `subCOVID-quc16yr`  (questionnaire child ~ 16.3 years) [COVID-R1] [[4 repeated measure waves?]]{.grey}
+* `subCOVID-quc17yr1` (questionnaire child ~ 16.6 years) [COVID-R2]
+* `subCOVID-quc17yr2` (questionnaire child ~ 16.8 years) [COVID-FU1]
+* `subCOVID-quc17yr3` (questionnaire child ~ 17.2 years) [COVID-FU2]
 
-**Home visits** ?? there was one planned?
+**Center visits**
 
-**Center visits** 
+* `vic13yr` (visit child ~ 13.5 years) 
+    - interview child [RiskBehavior - substance use, sexual behaviour, delinquency]{.grey}
+    - Dermatology, eyes, hearing, lungs, movement, teeth & jaw
+* `vic14yr` (visit child ~ 13.8 years)
+    - BrainMRI
+* `vim13yr` (visit mother ~ 13.5 years) 
+    - interview mother [Parenting Scale + CTSPC harsh parenting]{.grey}
+    - ENT specialist visit (GR1097)
+    - BrainMRI mother [ORACLE? is a substudy? ]  incl. cognition
+* `vip13yr` (visit partner ~ 13.5 years)
+    - BrainMRI partner [ORACLE? is a substudy? ]
 
-* `vic14yr` (visit child ~ 14 years)
-* `vim14yr` (visit mother ~ 14 years) [ORACLE?]
-* `vip14yr` (visit partner ~ 14 years) [ORACLE?]
+**Biosamples** 
 
-**Biosamples**
-
-* hair, blood...
-<!-- * `blc10yr` (blood child ~ 10 years) [DNAm]
-* `blm10yr` (blood mother ~ 10 years)
-* `hac10yr` (hair child ~ 10 years)
-* `ham10yr` (hair mother ~ 10 years)
-* `urc10yr` (urine child ~ 10 years)
-* `urm10yr` (urine mother ~ 10 years)
-* `nsc06yr` (nasal swab child ~ 10 years)
-* `fec06yr` (faeces child ~ 10 years)  -->
+* `blc13yr` (blood child ~ 13.5 years) [[DNAm, SteroidProfile]]{.grey}
 
 **Records**
 
-* `rec13yr-app` ?? `apc13yr` ?? "tracking teens"
+* `subApp-rec13yr` ("TrackingTeens" - "App Focus@13") [record child ~13.5 years]
 
 :::
 
-:::{.callout-important title="17-22 years [TODO]" collapse="true"}
+:::{.callout-warning title="17-22 years" collapse="true"}
+
+Wiki branch **"Focus op 17"** (73 data files). Despite the name this is the *whole-cohort* ~18-year assessment, not a Focus sub-study.
+
+**Questionnaires**
+
+* `qum18yr1` (questionnaire mother / main caregiver ~ 18 years) [GR1201] [[sections B, C, E, I, J + a "Combined" file]]{.grey}
+* `qup18yr` (questionnaire partner / other caregiver ~ 18 years) [GR1202] [[sections B, C, D]]{.grey}
+* `quc18yr1` (questionnaire child ~ 18.4 years, part 1) [GR1203] [[sections B-K]]{.grey}
+* `quc18yr2` (questionnaire child ~ 18.4 years, part 2) [GR1204] [[sections C, D, E, H, I]]{.grey}
+* `quc20yr`? (questionnaire child ~ 20.3 years) [GR1222] ["Extra digital questionnaire *jongere in 2024*": additional-info questionnaire - keep here?]{.orange}
+
+**Center visits**
+
+* `vic18yr` (visit child ~ 18 years) 
+  - behaviour, eyes, hearing, teeth & jaw, anthropometry
+  - [GR1223 *administered at the visit*] ("Questionnaire Child Visit Focus@17", CTQ + PMS)
+* `vic19yr`  (visit child ~ 18.7 years) -- 2 separate visits?
+  - BrainMRI + linked pain questionnaire (GR1206)
+
+
+**Biosamples** 
+
+* `blc18yr` (blood child ~ 18.5 years) [[DNAm]]{.grey}
+
+**Records**
+
+* `subApp-rec18yr` (recording child ~ 18.5 "App Focus@17")
+* `subApp-rec19yr` (recording child ~ 18.8 - App17_Teeth2 followup)
+* `zch18yr` (zip code home ~ 18 years) [["Neighbourhood Focus@17" = neighbourhood SES derived from the zip code]]{.grey}
+
 :::
 
-:::{.callout-important title="23-25 years [TODO]" collapse="true"}
+:::{.callout-warning title="23-25 years" collapse="true"}
+No files on the data wiki yet. The naming follows from the rules above once the assessment ages are fixed: nominal 23/24y $\rightarrow$ median `24yr`.
 :::
 
 ## GuRu chatbot development
-Interactive knowledge base of the measurements in the Generation R study — manually curated by researches (--> method sections)
+Interactive knowledge base of the measurements in the Generation R study — manually curated by researchers (--> method sections)
 
-Architecture: `RAG` system based on local LMM 
+Architecture: `RAG` system based on local LLM 
 
 Source *truth*:
 
@@ -405,3 +524,19 @@ Each file carries structured metadata *and* a verbatim description.
   files — no shared index to merge.
 - **Human-readable.** You can find, read and diff a measure by its name alone.
 
+## Sources this protocol covers
+
+From the **835** entries scraped from the data wiki (2026-11-27), **764** are data files; the rest are QC documents, syntax and codebooks.
+
+| wiki branch | files | `<wave>` comes from | status |
+|---|--:|---|---|
+| Generation R › Fetal Period – Years 9-12 | 417 | the assessment wave | |
+| Generation R › Focus op 13 | 80 | the 13-year assessment |  |
+| Generation R › Focus op 17 | 71 | the 17-year assessment |  |
+| Omics (genomics, epigenomics) | 77 | the sample, *not* the platform |  |
+| Biomarker (child + parents) | 73 | the **biosample** drawn | |
+| MRI [across all three phases]{.grey} | 41 | the visit the scan sits in | |
+| Microbiome | 5 | the swab / faeces collection | |
+| **total** | **764** | | |
+
+: {tbl-colwidths="[34,8,38,20]"}

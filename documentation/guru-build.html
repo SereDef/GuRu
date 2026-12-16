@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
 <meta name="author" content="Serena Defina">
-<meta name="dcterms.date" content="2026-10-16">
+<meta name="dcterms.date" content="2026-12-15">
 
 <title>GuRu update and planning</title>
 <style>
@@ -2302,7 +2302,7 @@ window.Quarto = {
     <div>
     <div class="quarto-title-meta-heading">Published</div>
     <div class="quarto-title-meta-contents">
-      <p class="date">October 16, 2026</p>
+      <p class="date">December 15, 2026</p>
     </div>
   </div>
   
@@ -2316,11 +2316,24 @@ window.Quarto = {
 
 <p><a href="https://seredef-guru.share.connect.posit.cloud/">GuRu app</a></p>
 <p>Documentation for <strong>file name formatting</strong> and <strong>data storage guidelines</strong> for Generation R.</p>
+<div class="callout callout-style-default callout-important callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Important
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>This protocol does not (currently) include definitions for <strong>Generation R NEXT</strong>.</p>
+</div>
+</div>
 <section id="general-guidelines-for-structuring-data-into-files" class="level2">
 <h2 class="anchored" data-anchor-id="general-guidelines-for-structuring-data-into-files">General guidelines for structuring data into files</h2>
 <ol type="1">
-<li><p><strong>Grouping measures into files</strong>: each fle should contain a <ins><em>minimal</em> variable set</ins> (e.g. a single section, measure, time-point /assessment), avoid combining multiple measurement waves or assessments, unless necessary (PI approve variable grouping)</p></li>
-<li><p>Each files should contain the relevant <em>age at measurement</em> variable(s)</p></li>
+<li><p><strong>Grouping measures into files</strong>: each file should contain a <ins><em>minimal</em> variable set</ins> (e.g. a single section, measure, time-point / assessment), avoid combining multiple measurement waves or assessments, unless necessary (PI approve variable grouping)</p></li>
+<li><p>Each file should contain the relevant <em>age at measurement</em> variable(s)</p></li>
 <li><p>During cleaning, enforce <ins>labels</ins> for <strong>values</strong>, <strong>variables</strong> and <strong><em>files</em></strong>. You can create a file label in SPSS like so:</p>
 <pre><code>DOCUMENT
   &quot;Created by: Person Person&quot;
@@ -2400,7 +2413,10 @@ time map
 </ul>
 <p><span class="green"><strong>Time</strong></span></p>
 <ul>
-<li>based on (rounded) <strong>median child age</strong> at measurement</li>
+<li>based on (rounded) <strong>median child age</strong> at measurement, using a <ins>custom rounding threshold</ins> of <strong>0.6</strong> (i.e. we round <em>up</em> if age <span class="math inline">\(\geq .6\)</span> and <em>down</em> if age <span class="math inline">\(&lt; .6\)</span>).
+<ul>
+<li>Exceptions: ages expressed in months (<code>02mo</code> is 2.8 months, <code>qum12mo2</code> is 12.9, <code>qum30mo</code> is 30.7, <code>24mo</code> is 25.1, <code>36mo</code> is 37.3, <code>48mo</code> is 51.1) + <code>quc13yr2</code> is 13.7 years</li>
+</ul></li>
 <li>format: 2 digits (e.g. <code>06</code>)</li>
 <li><em>scale</em>:
 <ul>
@@ -2413,18 +2429,134 @@ time map
 <blockquote class="blockquote">
 <p><em>Non-unique</em> data-type + time instances append a count: e.g. <code>qumIntake1</code>, <code>qumIntake2</code></p>
 </blockquote>
-<p><span class="green"><strong>Sub-samples</strong></span> / <span class="green"><strong>subsets</strong> [by <em>design</em>]</span></p>
-<p>Special visits and “sub-studies” (i.e. subsets of participants with <ins>selection criteria</ins>) are indicated by a dedicated <code>sub&lt;Name&gt;-</code> specifier:</p>
+<div class="callout callout-style-default callout-caution callout-titled" title="Median age ≠ the age in the wiki label">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Median age ≠ the age in the wiki label
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>The wiki names waves after the <strong>nominal / invitation</strong> age, the protocol after the <strong>median age at measurement</strong>. This typically means the waves shift by one year, e.g.:</p>
+<p>e.g. </p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 36%">
+<col style="width: 52%">
+<col style="width: 12%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>old wiki <code>&lt;wave&gt;</code></th>
+<th>protocol</th>
+<th style="text-align: right;">n</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>Cordblood</code></td>
+<td><span class="math inline">\(\rightarrow\)</span> <code>blcBirth</code></td>
+<td style="text-align: right;">8</td>
+</tr>
+<tr class="even">
+<td><code>FocusVisit48M</code> / <code>HomeVisit04Y</code></td>
+<td><span class="math inline">\(\rightarrow\)</span> <code>48mo</code></td>
+<td style="text-align: right;">-</td>
+</tr>
+<tr class="odd">
+<td><code>Blood05Y</code> / <code>Urine05Y</code> / <code>Hair05Y</code></td>
+<td><span class="math inline">\(\rightarrow\)</span> <code>blc06yr</code> / <code>urc06yr</code> / <code>hac06yr</code></td>
+<td style="text-align: right;">23</td>
+</tr>
+<tr class="even">
+<td><code>Blood09Y</code> / <code>Quest09Y</code> / <code>MRI9</code></td>
+<td><span class="math inline">\(\rightarrow\)</span> <code>blc10yr</code> / <code>qu.10yr</code> / <code>vic10yr</code></td>
+<td style="text-align: right;">-</td>
+</tr>
+<tr class="odd">
+<td><code>Visit17Y</code> / <code>App17Y</code> / <code>MRI17</code></td>
+<td><span class="math inline">\(\rightarrow\)</span> <code>vic18yr</code> / <code>subApp-rec18yr</code> / <code>vic19yr</code></td>
+<td style="text-align: right;">-</td>
+</tr>
+<tr class="even">
+<td><code>Saliva14M</code></td>
+<td><span class="math inline">\(\rightarrow\)</span> <code>subFocus-sac14mo</code> or <code>sah14mo</code> <span class="orange">salivette?</span></td>
+<td style="text-align: right;">1</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<p><span class="green"><strong>Collections</strong> / <strong>aggregate</strong> measures</span></p>
+<p>Collection of multiple measures are indicated with a <code>.</code> and linked to controlled vocabulary</p>
+<ul>
+<li>over <ins>time</ins>: e.g. <code>qu.Preg</code>, <code>vi.Preg</code>, <code>qu.01-10yr</code>, <code>subFocus-vi.01-12mo</code>. Biosamples take the same form, e.g.</li>
+</ul>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 26%">
+<col style="width: 66%">
+<col style="width: 8%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>old wiki <code>&lt;wave&gt;</code></th>
+<th>protocol</th>
+<th style="text-align: right;">n</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>Family_GeneralData_Pregnancy</code></td>
+<td><span class="math inline">\(\rightarrow\)</span> <code>ms.Preg</code> (multiple sources)</td>
+<td style="text-align: right;">1</td>
+</tr>
+<tr class="even">
+<td><code>Family_GeneralData_0-17Years</code></td>
+<td><span class="math inline">\(\rightarrow\)</span> <code>ms.Birth-18yr</code></td>
+<td style="text-align: right;">1</td>
+</tr>
+<tr class="odd">
+<td><code>BloodPregnancy</code></td>
+<td><span class="math inline">\(\rightarrow\)</span> <code>bl.Preg</code> [aggr. of <code>blmIntake</code> + <code>blm20wg</code>]</td>
+<td style="text-align: right;">21</td>
+</tr>
+<tr class="even">
+<td><code>UrinePregnancy</code></td>
+<td><span class="math inline">\(\rightarrow\)</span> <code>ur.Preg</code> [aggr. of <code>urmIntake</code> / <code>urm20wg</code> / <code>urm30wg</code>]</td>
+<td style="text-align: right;">8</td>
+</tr>
+<tr class="odd">
+<td><code>Blood09-13Y</code>, <code>ALL</code></td>
+<td><span class="math inline">\(\rightarrow\)</span> <code>bl.10-14yr</code>/ <code>bl.Birth-18yr</code> (a DNAm release across every draw)</td>
+<td style="text-align: right;">-</td>
+</tr>
+<tr class="even">
+<td><code>Swab0-3Y</code></td>
+<td><span class="math inline">\(\rightarrow\)</span> <code>subFocus-ns.01-36mo</code> (microbiome)</td>
+<td style="text-align: right;">-</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>over <ins>data types</ins>: generic <code>ms.Preg-18yr</code> (<span class="orange">multiple sources</span>) or specific tags e.g. consultatiebureau data + questionnaire report (south): <code>GGD.02-48mo</code></li>
+<li>over <ins>reporters</ins>: e.g. mother + partner reports: <code>qu.10yr</code></li>
+</ul>
+<p><span class="green"><strong>Sub-samples</strong></span> / <span class="green"><strong>subsets</strong></span></p>
+<p>Special visits and “sub-studies” (i.e. subsets of participants with <ins>selection criteria</ins> who are subsets <em>by design</em>) are indicated by a dedicated <code>sub&lt;Name&gt;-</code> specifier:</p>
 <ul>
 <li><strong>Focus cohort</strong>: e.g. <code>subFocus-vim32wg</code></li>
+<li><strong>CBCL screening</strong> <code>subPsych-vih07yr</code> (Screen-positive + screen-negative controls based on the CBCL 6yr total scale (85th percentile) and syndrome scales (98th percentile) were visited at home for the DISC-IV / DISC-YC diagnostic interview + SCQ)</li>
 <li><strong>MRI substudy</strong>: <code>subMRI-vic08yr</code></li>
 <li><strong>Sleep study</strong>: (note: <em>bimodal age</em>) <code>subSleep-rec11yr</code>, <code>subSleep-qum11yr</code> or <code>subSleep-rec10-14yr</code></li>
-<li><strong>App</strong> (“tracking teens”?) <code>subApp-rec13yr</code>, <code>subApp-rec17yr</code></li>
-<li><strong>COVID</strong> / <em>coKids</em> (long covid?) <code>subCOVID-quc13yr</code></li>
+<li><strong>App</strong> (“tracking teens”) <code>subApp-rec13yr</code>, <code>subApp-rec18yr</code></li>
+<li><strong>COVID</strong> / <em>coKids</em> (long covid?) <code>subCOVID-quc16yr</code>, <code>subCOVID-quc17yr1</code>…</li>
 <li><strong>BLBC</strong> study? <code>subBLBC-[...]</code></li>
 <li>other?</li>
 </ul>
-<p>Other <em>“unintended subsets”</em> (i.e. specific measures within visits (e.g. ultrasound, DXA, MRI, FeNO) or metrics extracted from biosamples (e.g. DNA, DNAm…), for which sample size is smaller for logistic or consent reasons, but no explicit selection criteria was applied)</p>
+<p>Other <em>“unintended subsets”</em> (i.e. specific measures within visits (e.g. ultrasound, DXA, MRI, FeNO) or metrics extracted from biosamples (e.g. DNAm, miRNA…), for which sample size is smaller for logistic or consent reasons, but no explicit selection criteria was applied)</p>
 <ul class="task-list">
 <li><label><input type="checkbox" checked>are indicated in the <code>&lt;content&gt;</code> portion of the filename:</label>
 <ul>
@@ -2435,17 +2567,101 @@ time map
 <li><span class="grey">e.g. <code>Fetal_Kidney_vimIntake-US</code>, <code>Mother_FatMass_vim14yr-DXA</code>, <code>Child_Brain_vic10yr-MRI</code> or <code>Child_CorticalSegmentation_vic10yr-BrainMRI</code></span></li>
 </ul></li>
 </ul>
-<p><em>Questionnaire sections</em> (<span class="orange">add specifier to wave?</span>):</p>
+<p>Processing steps / releases or platforms should be also all be kept in content:</p>
 <ul>
-<li>e.g. <code>Mother_G07-10_GR1001</code> <span class="math inline">\(\rightarrow\)</span> <code>Partner_Lifestyle_qumIntake-G</code></li>
+<li>e.g. <code>Child_miRNA_counts_TMM_WIN_logCPM</code> <span class="math inline">\(\rightarrow\)</span> <code>Child_miRNA-TMM-win-logCPM_blcBirth</code>, <code>GENR_450kmeth_release2_birth_Baluski</code> <span class="math inline">\(\rightarrow\)</span> <code>Child_DNAm450K-Bakulski-Release2_blcBirth</code>, <code>Child_DNAmRelease4SelectionFile_Birth_inclBridges</code> <span class="math inline">\(\rightarrow\)</span> <code>Child_DNAmSelectionFile-inclBridges-Release4_blcBirth</code></li>
 </ul>
-<p><span class="green"><strong>Collections</strong> / <strong>aggregate</strong> measures</span></p>
-<p>Are indicated with a <code>.</code> and linked to controlled vocabulary</p>
+<div class="callout callout-style-default callout-important callout-titled" title="Exception (?): genetic data / metabolomics">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Exception (?): genetic data / metabolomics
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><code>&lt;wave&gt;</code> should provide a <em>unique sample size indicator</em>, but for <strong>genotyping</strong> sample identity is not tied to the blood draw (that is biologically irrelevant) but rather to the array/release:</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 11%">
+<col style="width: 42%">
+<col style="width: 15%">
+<col style="width: 11%">
+<col style="width: 8%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>wiki tag</th>
+<th>what it actually is</th>
+<th>whose DNA</th>
+<th style="text-align: right;">n</th>
+<th style="text-align: right;">files</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>Tagman</code></td>
+<td><strong>TaqMan</strong> <span class="grey">[*todo: fix spelling]</span> - PCR allelic-discrimination <em>assay</em> (a handful of named candidate variants per file)</td>
+<td>6 child, 2 parents</td>
+<td style="text-align: right;">~5,680</td>
+<td style="text-align: right;">8</td>
+</tr>
+<tr class="even">
+<td><code>GSA</code></td>
+<td>Illumina <strong>Global Screening Array</strong> (<code>GSA2022</code>)</td>
+<td>parents</td>
+<td style="text-align: right;">≤11,666</td>
+<td style="text-align: right;">7</td>
+</tr>
+<tr class="odd">
+<td><code>GWAv3</code></td>
+<td>label: <em>“GENR <strong>610K &amp; 660W</strong> array”</em></td>
+<td>child</td>
+<td style="text-align: right;">5,696</td>
+<td style="text-align: right;">7</td>
+</tr>
+<tr class="even">
+<td><code>GWAv4</code></td>
+<td>label: <em>“GENR <strong>GSA-MD array (version 2)</strong>”</em></td>
+<td>child</td>
+<td style="text-align: right;">1,802</td>
+<td style="text-align: right;">5</td>
+</tr>
+</tbody>
+</table>
+<p>Moving the platform into <code>&lt;content&gt;</code> and putting a draw in <code>&lt;wave&gt;</code> would discard the only variable that carries the sample size.</p>
+<ul class="task-list">
+<li><label><input type="checkbox" checked><code>sub&lt;Platform&gt;-</code> prefix: <code>Child_Cortisol_subTaqMan_&lt;date&gt;</code> <code>Child_Selection-PCA_subGWAv3</code><span class="grey">the genotyped set <em>is</em> a subsample (consent + DNA available + passed QC)</span> <span class="math inline">\(\rightarrow\)</span> <strong>documented exception</strong></label></li>
+<li><label><input type="checkbox">collection over draws + platform tag: <code>Child_SelectionPCA_blc.Birth-10yr-GWAv3_20251014</code></label></li>
+<li><label><input type="checkbox">assay in <code>&lt;content&gt;</code>: <code>Child_GlucocorticoidReceptor-TaqMan_blcBirth</code> <span class="grey">reads best, but <code>&lt;wave&gt;</code> then says nothing about sample size</span></label></li>
+</ul>
+<blockquote class="blockquote">
+<p><strong>GSA is not an accurate label.</strong>: <code>GWAv4</code> is <em>also</em> a GSA-family array (GSA-MD v2). Rename the parent run (<code>GSAparent</code>?), or drop the tag and let <code>&lt;subject&gt;</code> distinguish, e.g. <code>Parent_SelectionFile_Genotype</code>, <code>Child_SelectionFile_Genotype3</code>, <code>Child_SelectionFile_Genotype4</code></p>
+</blockquote>
+<blockquote class="blockquote">
+<p><strong>Ancestry subsets in the content?</strong> e.g <code>Child_SelectionFile-NonEU_Genotype3</code>, <code>Child_PCA-SelectionFile-EU_Genotype4</code> European / non-European are <em>post-hoc analysis subsets defined by genetic ancestry</em>, not by design, they are therefore treated as “unintended subsets”</p>
+</blockquote>
+<blockquote class="blockquote">
+<p><strong><code>Parent</code> is not in documented <code>&lt;subject&gt;</code> vocabulary</strong> <span class="math inline">\(\rightarrow\)</span> Split into <code>Mother</code> / <code>Partner</code>, and use <code>Family</code> only for trios?</p>
+</blockquote>
+<blockquote class="blockquote">
+<p><strong>Metabolomics</strong> (potentially) has the same structural problem: different platforms sampled for the same draw = different samples/ (Munchen / NIH / Finland / Nightingale)??.</p>
+</blockquote>
+</div>
+</div>
+<p><span class="green"><em>Questionnaire sections</em></span></p>
+<ul class="task-list">
+<li><label><input type="checkbox"><span class="grey">are indicated in the <code>&lt;content&gt;</code> portion of the filename:</span></label>
 <ul>
-<li>over <ins>time</ins>: e.g. <code>qu.Preg</code>, <code>vi.Preg</code>, <code>qu.0-10yr</code>, <code>subFocus-vi.01-12mo</code> ?</li>
-<li>over <ins>data types</ins>: generic <code>ms.Preg-18yr</code> (<span class="orange">multiple sources</span>) or specific tags e.g. consultatiebureau data + questionnaire report (south): <code>GGD.02-48mo</code></li>
-<li>over <ins>reporters</ins>: e.g. mother + partner reports: <code>qu.10yr</code></li>
+<li><span class="grey">e.g. <code>Child_E.CBCL_qum14yr1</code>, <code>Partner_G.BSI_qup20wg</code></span></li>
+</ul></li>
+<li><label><input type="checkbox" checked>are indicated by a <code>-&lt;subset&gt;</code> tab after main wave specifier:</label>
+<ul>
+<li>e.g. <code>Child_CBCL_qum14yr1-E</code>, <code>Partner_BSI_qup20wg-G</code></li>
+</ul></li>
 </ul>
+<p>Either way the section letter alone must never be the <code>&lt;content&gt;</code> (e.g.<code>Mother_D1-8_...</code>) as these carry no useful information.</p>
 <p><span class="grey">“<strong>Addional info</strong>” measures</span></p>
 <ul>
 <li><em>GR1026</em> (24-week variant of intake questionnaire for later-enrolling mothers) and <em>GR1031</em> (birth / 1 month postpartum mothers and partners recruited postnatally) are merged in <code>qumIntake1</code> (with GR1001)</li>
@@ -2455,7 +2671,7 @@ time map
 <li><em>GR1071</em> / <em>72</em> / <em>77</em> (GGD data filler for children living outside of Rotterdam): merge with <code>GGD</code>?</li>
 </ul>
 <div class="callout callout-style-default callout-note callout-titled" title="Pregnancy">
-<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-1-contents" aria-controls="callout-1" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-4-contents" aria-controls="callout-4" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">
 <i class="callout-icon"></i>
 </div>
@@ -2464,7 +2680,7 @@ Pregnancy
 </div>
 <div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
 </div>
-<div id="callout-1" class="callout-1-contents callout-collapse collapse">
+<div id="callout-4" class="callout-4-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
 <p><strong>Questionnaires</strong></p>
 <ul>
@@ -2507,7 +2723,7 @@ Pregnancy
 </div>
 </div>
 <div class="callout callout-style-default callout-note callout-titled" title="Birth">
-<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-2-contents" aria-controls="callout-2" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-5-contents" aria-controls="callout-5" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">
 <i class="callout-icon"></i>
 </div>
@@ -2516,7 +2732,7 @@ Birth
 </div>
 <div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
 </div>
-<div id="callout-2" class="callout-2-contents callout-collapse collapse">
+<div id="callout-5" class="callout-5-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
 <p><strong>Biosamples</strong></p>
 <ul>
@@ -2531,7 +2747,7 @@ Birth
 </div>
 </div>
 <div class="callout callout-style-default callout-note callout-titled" title="0-4 years">
-<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-3-contents" aria-controls="callout-3" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-6-contents" aria-controls="callout-6" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">
 <i class="callout-icon"></i>
 </div>
@@ -2540,23 +2756,23 @@ Birth
 </div>
 <div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
 </div>
-<div id="callout-3" class="callout-3-contents callout-collapse collapse">
+<div id="callout-6" class="callout-6-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
 <p><strong>Questionnaires</strong></p>
 <ul>
-<li><code>qum02mo1</code> (questionnaire mother ~ 2 months) [GR1018] <span class="grey">*about child</span></li>
-<li><code>qum02mo2</code> (questionnaire mother ~ 2 months) [GR1019] <span class="grey">*about self</span></li>
-<li><code>qum06mo1</code> (questionnaire mother ~ 6 months) [GR1024] <span class="grey">*about self</span></li>
-<li><code>qum06mo2</code> (questionnaire mother ~ 6 months) [GR1025] <span class="grey">*about child</span></li>
+<li><code>qum02mo1</code> (questionnaire mother ~ 2.8 months) [GR1018] <span class="grey">*about child</span></li>
+<li><code>qum02mo2</code> (questionnaire mother ~ 2.8 months) [GR1019] <span class="grey">*about self</span></li>
+<li><code>qum06mo1</code> (questionnaire mother ~ 6.3 months) [GR1024] <span class="grey">*about self</span></li>
+<li><code>qum06mo2</code> (questionnaire mother ~ 6.3 months) [GR1025] <span class="grey">*about child</span></li>
 <li><code>qum12mo1</code> (questionnaire mother ~ 1 year) [GR1028]</li>
-<li><code>qum12mo2</code> (questionnaire mother ~ 1 year) [GR1060] <span class="grey">*diet</span> <span class="orange">*subsample?</span></li>
-<li><code>qum18mo</code> (questionnaire mother ~ 1.5 years) [GR1029]</li>
-<li><code>qum24mo</code> (questionnaire mother ~ 2 years) [GR1032]</li>
+<li><code>qum12mo2</code> (questionnaire mother ~ 12.9 months (1 year)) [GR1060] <span class="grey">*diet</span> <span class="orange">*subsample?</span></li>
+<li><code>qum18mo</code> (questionnaire mother ~ 18.1 months (1.5 years)) [GR1029]</li>
+<li><code>qum24mo</code> (questionnaire mother ~ 24.2 months (~ 2 years)) [GR1032]</li>
 <li><code>subFocus-qum24mo</code> (questionnaire mother ~ 2 years - <span class="orange">focus cohort?</span>) [GR1064] <span class="grey">*diet</span> <span class="grey">*subsample</span></li>
-<li><code>qum30mo</code> (questionnaire mother ~ 2.5 years) [GR1062] <span class="grey">*interview / task</span></li>
-<li><code>qum36mo</code> (questionnaire mother ~ 3 years) [GR1065]</li>
-<li><code>qup36mo</code> (questionnaire partner ~ 3 years) [GR1066]</li>
-<li><code>qum48mo</code> (questionnaire mother ~ 4 years) [GR1067]</li>
+<li><code>qum30mo</code> (questionnaire mother ~ 30.7 months (2.5 years)) [GR1062] <span class="grey">*interview / task</span></li>
+<li><code>qum36mo</code> (questionnaire mother ~ 36.2 months (3 years)) [GR1065]</li>
+<li><code>qup36mo</code> (questionnaire partner ~ 36.3 months (3 years)) [GR1066]</li>
+<li><code>qum48mo</code> (questionnaire mother ~ 48.3 months (4 years)) [GR1067]</li>
 </ul>
 <p><strong>Records</strong> <span class="grey">[GGD data]</span></p>
 <ul>
@@ -2589,12 +2805,12 @@ Birth
 </ul>
 <p><strong>Biosamples</strong></p>
 <ul>
-<li><code>subFocus-nsc01mo</code> (nasal swab child ~ 6 weeks) <span class="grey">[bacterial colonization]</span></li>
-<li><code>subFocus-nsc06mo</code> (nasal swab child ~ 6 months)</li>
-<li><code>subFocus-nsc14mo</code> (nasal swab child ~ 1 year)</li>
-<li><code>subFocus-nsc24mo</code> (nasal swab child ~ 2 years)</li>
-<li><code>subFocus-nsm24mo</code> (nasal swab <span class="orange">mother (?)</span> ~ 2 years)</li>
-<li><code>subFocus-nsc36mo</code> (nasal swab child ~ 3 years)</li>
+<li><code>subFocus-nsc01mo</code> (nasal swab child ~ 6.4 weeks (1.5 months)) <span class="grey">[bacterial colonization]</span></li>
+<li><code>subFocus-nsc06mo</code> (nasal swab child ~ 6.3 months)</li>
+<li><code>subFocus-nsc14mo</code> (nasal swab child ~ 14.5 months (1 year))</li>
+<li><code>subFocus-nsc24mo</code> (nasal swab child ~ 25.1 months (2 years))</li>
+<li><code>subFocus-nsm24mo</code> (nasal swab mother ~ 2 years)</li>
+<li><code>subFocus-nsc36mo</code> (nasal swab child ~ 37.3 months (3 years))</li>
 <li><code>subFocus-blc06mo</code> (blood child ~ 6 months) <span class="orange">*subsample? (~30% consent)</span></li>
 <li><code>subFocus-blc14mo</code> (blood child ~ 1 year) <span class="orange">*subsample? (~30% consent)</span></li>
 <li><code>subFocus-blc24mo</code> (blood child ~ 2 years) <span class="orange">*subsample? (~30% consent)</span></li>
@@ -2607,7 +2823,7 @@ Birth
 </div>
 </div>
 <div class="callout callout-style-default callout-note callout-titled" title="5-8 years">
-<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-4-contents" aria-controls="callout-4" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-7-contents" aria-controls="callout-7" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">
 <i class="callout-icon"></i>
 </div>
@@ -2616,40 +2832,45 @@ Birth
 </div>
 <div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
 </div>
-<div id="callout-4" class="callout-4-contents callout-collapse collapse">
+<div id="callout-7" class="callout-7-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
 <p><strong>Questionnaires</strong></p>
 <ul>
-<li><code>qum06yr1</code> (questionnaire mother ~ 6 years) [GR1075] <span class="grey">*before visit</span></li>
+<li><code>qum06yr1</code> (questionnaire mother ~ 5.9 years) [GR1075] <span class="grey">*before visit</span></li>
 <li><code>qum06yr2</code> (questionnaire mother ~ 6 years) [GR1076] <span class="grey">*sent home after visit</span></li>
-<li><code>qut07yr</code> (questionnaire teacher ~ 7 years) [GR1079] <span class="grey">*TRF</span> <span class="orange">why is this marked as 2008-2012?</span></li>
+<li><code>qut06yr</code> (questionnaire teacher ~ 6.3 years) [GR1079] <span class="grey">*TRF 2008-2012, spans 4 to 10 years</span></li>
 <li><code>qum08yr</code> (questionnaire mother ~ 8 years) [GR1080] <span class="grey">*diet</span></li>
+</ul>
+<p><strong>Home visits</strong></p>
+<ul>
+<li><code>subPsych-vih07yr</code> (visit home ~ 6.7 years) [SCQ]</li>
 </ul>
 <p><strong>Center visits</strong></p>
 <ul>
-<li><code>vic06yr</code> (visit child ~ 6 years) <span class="orange">–&gt; <ins>not</ins> a home visit, right? correct wiki</span></li>
+<li><code>vic06yr</code> (visit child ~ 6 years)</li>
 <li><code>vim06yr</code> (visit mother ~ 6 years)</li>
 <li><code>subMRI-vic08yr</code> (visit child ~ 8 years - MRI subsample)</li>
 </ul>
 <p><strong>Biosamples</strong></p>
 <ul>
-<li><code>blc06yr</code> (blood child ~ 6 years) <span class="grey">[DNAm]</span></li>
+<li><code>blc06yr</code> (blood child ~ 6 years) <span class="grey">[DNAm, Metabolomics (Nightingale)]</span></li>
 <li><code>blm06yr</code> (blood mother ~ 6 years)</li>
 <li><code>hac06yr</code> (hair child ~ 6 years) <span class="orange">*subsample (40%)</span></li>
 <li><code>ham06yr</code> (hair mother ~ 6 years) <span class="orange">*subsample (30%)</span></li>
 <li><code>urc06yr</code> (urine child ~ 6 years)</li>
-<li><code>nsc06yr</code> (nasal swab child ~ 6 years)</li>
-<li><code>sac06yr</code> (saliva child ~ 6 years) <span class="grey">[Saliva dairy (cortisol)?]</span></li>
+<li><code>nsc06yr</code> (nasal swab child ~ 6 years) [microbiome]</li>
+<li><code>sac06yr</code> (saliva child ~ 6 years) <span class="grey">[Saliva diary (cortisol)?]</span></li>
 </ul>
 <p><strong>Records</strong></p>
 <ul>
 <li><code>zch06yr</code> (zip code home ~ 6 years)</li>
+<li><code>exc08yr</code> (external (school) record child ~ 7.7 years) [Peers, 3 waves]</li>
 </ul>
 </div>
 </div>
 </div>
 <div class="callout callout-style-default callout-note callout-titled" title="9-12 years">
-<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-5-contents" aria-controls="callout-5" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-8-contents" aria-controls="callout-8" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">
 <i class="callout-icon"></i>
 </div>
@@ -2658,121 +2879,171 @@ Birth
 </div>
 <div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
 </div>
-<div id="callout-5" class="callout-5-contents callout-collapse collapse">
-<div class="callout-body-container callout-body">
-<p><strong>Questionnaires</strong></p>
-<ul>
-<li><code>qum10yr1</code> (questionnaire mother ~ 10 years) [GR1081]</li>
-<li><code>qum10yr2</code> (questionnaire mother ~ 10 years) [GR1082]</li>
-<li><code>qup10yr</code> (questionnaire partner ~ 10 years) [GR1083]</li>
-<li><code>quc10yr</code> (questionnaire child ~ 10 years) [GR1084]</li>
-</ul>
-<p><strong>Center visits</strong></p>
-<ul>
-<li><code>vic10yr</code> (visit child ~ 10 years)</li>
-<li><code>vim10yr</code> (visit mother ~ 10 years)</li>
-</ul>
-<p><strong>Biosamples</strong></p>
-<ul>
-<li><code>blc10yr</code> (blood child ~ 10 years) <span class="grey">[DNAm]</span></li>
-<li><code>blm10yr</code> (blood mother ~ 10 years)</li>
-<li><code>hac10yr</code> (hair child ~ 10 years)</li>
-<li><code>ham10yr</code> (hair mother ~ 10 years)</li>
-<li><code>urc10yr</code> (urine child ~ 10 years)</li>
-<li><code>urm10yr</code> (urine mother ~ 10 years)</li>
-<li><code>nsc06yr</code> (nasal swab child ~ 10 years)</li>
-<li><code>fec06yr</code> (faeces child ~ 10 years)</li>
-</ul>
-<p><strong>Records</strong></p>
-<ul>
-<li><code>exc11yr-CITO</code> ?? <span class="orange">CITO?</span></li>
-<li><code>subSleep-rec11yr</code> <span class="orange"><strong>sleep study</strong> + accelerometer 11-14yrs in 2 waves check actual median</span></li>
-</ul>
-</div>
-</div>
-</div>
-<div class="callout callout-style-default callout-warning callout-titled" title="13-16 years">
-<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-6-contents" aria-controls="callout-6" aria-expanded="false" aria-label="Toggle callout">
-<div class="callout-icon-container">
-<i class="callout-icon"></i>
-</div>
-<div class="callout-title-container flex-fill">
-13-16 years
-</div>
-<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
-</div>
-<div id="callout-6" class="callout-6-contents callout-collapse collapse">
-<div class="callout-body-container callout-body">
-<p><strong>Questionnaires</strong></p>
-<ul>
-<li><code>qum14yr1</code> (questionnaire mother ~ 14 years) [GR1093]</li>
-<li><code>qum14yr2</code> (questionnaire mother ~ 14 years) [GR1094]</li>
-<li><code>quc14yr1</code> (questionnaire child ~ 14 years) [GR1095]</li>
-<li><code>quc14yr2</code> (questionnaire child ~ 14 years) [GR1096]</li>
-<li>COVID questionnaires???</li>
-</ul>
-<p><strong>Home visits</strong> ?? there was one planned?</p>
-<p><strong>Center visits</strong></p>
-<ul>
-<li><code>vic14yr</code> (visit child ~ 14 years)</li>
-<li><code>vim14yr</code> (visit mother ~ 14 years) [ORACLE?]</li>
-<li><code>vip14yr</code> (visit partner ~ 14 years) [ORACLE?]</li>
-</ul>
-<p><strong>Biosamples</strong></p>
-<ul>
-<li>hair, blood… <!-- * `blc10yr` (blood child ~ 10 years) [DNAm]
-* `blm10yr` (blood mother ~ 10 years)
-* `hac10yr` (hair child ~ 10 years)
-* `ham10yr` (hair mother ~ 10 years)
-* `urc10yr` (urine child ~ 10 years)
-* `urm10yr` (urine mother ~ 10 years)
-* `nsc06yr` (nasal swab child ~ 10 years)
-* `fec06yr` (faeces child ~ 10 years)  --></li>
-</ul>
-<p><strong>Records</strong></p>
-<ul>
-<li><code>rec13yr-app</code> ?? <code>apc13yr</code> ?? “tracking teens”</li>
-</ul>
-</div>
-</div>
-</div>
-<div class="callout callout-style-default callout-important callout-titled" title="17-22 years [TODO]">
-<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-7-contents" aria-controls="callout-7" aria-expanded="false" aria-label="Toggle callout">
-<div class="callout-icon-container">
-<i class="callout-icon"></i>
-</div>
-<div class="callout-title-container flex-fill">
-17-22 years [TODO]
-</div>
-<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
-</div>
-<div id="callout-7" class="callout-7-contents callout-collapse collapse">
-<div class="callout-body-container callout-body">
-
-</div>
-</div>
-</div>
-<div class="callout callout-style-default callout-important callout-titled" title="23-25 years [TODO]">
-<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-8-contents" aria-controls="callout-8" aria-expanded="false" aria-label="Toggle callout">
-<div class="callout-icon-container">
-<i class="callout-icon"></i>
-</div>
-<div class="callout-title-container flex-fill">
-23-25 years [TODO]
-</div>
-<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
-</div>
 <div id="callout-8" class="callout-8-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
-
+<p><strong>Questionnaires</strong></p>
+<ul>
+<li><code>qum10yr1</code> (questionnaire mother ~ 9.7 years) [GR1081]</li>
+<li><code>qum10yr2</code> (questionnaire mother ~ 9.8 years) [GR1082]</li>
+<li><code>qup10yr</code> (questionnaire partner ~ 9.7 years) [GR1083]</li>
+<li><code>quc10yr</code> (questionnaire child ~ 9.8 years) [GR1084]</li>
+</ul>
+<p><strong>Center visits</strong></p>
+<ul>
+<li><code>vic10yr</code> (visit child ~ 9.7 years) – 2 visits??
+<ul>
+<li>CardiacMRI, BrainMRI (~ 9.9 years) (+GR1098 questionnaire administered at the scanner)</li>
+</ul></li>
+<li><code>vim10yr</code> (visit mother ~ 9.7 years)</li>
+</ul>
+<p><strong>Biosamples</strong></p>
+<ul>
+<li><code>blc10yr</code> (blood child ~ 9.7 years)
+<ul>
+<li><span class="grey">[DNAm, Metabolomics, RNAseq]</span></li>
+</ul></li>
+<li><code>blm10yr</code> (blood mother ~ 9.7 years)</li>
+<li><code>hac10yr</code> (hair child ~ 9.7 years)</li>
+<li><code>ham10yr</code> (hair mother ~ 9.7 years)</li>
+<li><code>urc10yr</code> (urine child ~ 9.7 years)</li>
+<li><code>urm10yr</code> (urine mother ~ 9.7 years)</li>
+<li><code>nsc10yr</code> (nasal swab child ~ 9.7 years)</li>
+<li><code>fec10yr</code> (faeces child ~ 9.7 years) <span class="grey">[gut microbiome]</span></li>
+<li><code>sac10yr</code>? <span class="orange">mouth microbiome is filed under Microbiome - which sample?</span></li>
+</ul>
+<p><strong>Records</strong></p>
+<ul>
+<li><code>exc12yr</code> (external record child) <span class="orange">= CITO combined with questionnaire?</span></li>
+<li><code>subSleep-rec11yr</code> <span class="orange"><strong>sleep study</strong> + accelerometer 11-14yrs in 2 waves check actual median</span></li>
+<li><code>zch10yr</code> (zip code home ~ 10 years) <span class="grey">[neighbourhood SES]</span></li>
+</ul>
+</div>
+</div>
+</div>
+<div class="callout callout-style-default callout-warning callout-titled" title="13-17 years">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-9-contents" aria-controls="callout-9" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+13-17 years
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-9" class="callout-9-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>Wiki branch <strong>“Focus op 13”</strong> (99 data files). Despite the name this is the <em>whole-cohort</em> ~14-year assessment, not a Focus sub-study.</p>
+<p><strong>Questionnaires</strong></p>
+<ul>
+<li><code>qum13yr1</code> (questionnaire mother ~ 13.5 years) [GR1093] <span class="grey">[sections B, C, D, E, F, G, H, I]</span></li>
+<li><code>qum13yr2</code> (questionnaire mother ~ 13.5 years) [GR1094] <span class="grey">[sections B, C, E, F, I]</span></li>
+<li><code>quc13yr1</code> (questionnaire child ~ 13.5 years) [GR1095] <span class="grey">[sections A-G]</span></li>
+<li><code>quc13yr2</code> (questionnaire child ~ 13.7 years) [GR1096] <span class="grey">[sections A-G]</span></li>
+<li><code>subCOVID-quc16yr</code> (questionnaire child ~ 16.3 years) [COVID-R1] <span class="grey">[4 repeated measure waves?]</span></li>
+<li><code>subCOVID-quc17yr1</code> (questionnaire child ~ 16.6 years) [COVID-R2]</li>
+<li><code>subCOVID-quc17yr2</code> (questionnaire child ~ 16.8 years) [COVID-FU1]</li>
+<li><code>subCOVID-quc17yr3</code> (questionnaire child ~ 17.2 years) [COVID-FU2]</li>
+</ul>
+<p><strong>Center visits</strong></p>
+<ul>
+<li><code>vic13yr</code> (visit child ~ 13.5 years)
+<ul>
+<li>interview child <span class="grey">RiskBehavior - substance use, sexual behaviour, delinquency</span></li>
+<li>Dermatology, eyes, hearing, lungs, movement, teeth &amp; jaw</li>
+</ul></li>
+<li><code>vic14yr</code> (visit child ~ 13.8 years)
+<ul>
+<li>BrainMRI</li>
+</ul></li>
+<li><code>vim13yr</code> (visit mother ~ 13.5 years)
+<ul>
+<li>interview mother <span class="grey">Parenting Scale + CTSPC harsh parenting</span></li>
+<li>ENT specialist visit (GR1097)</li>
+<li>BrainMRI mother [ORACLE? is a substudy? ] incl. cognition</li>
+</ul></li>
+<li><code>vip13yr</code> (visit partner ~ 13.5 years)
+<ul>
+<li>BrainMRI partner [ORACLE? is a substudy? ]</li>
+</ul></li>
+</ul>
+<p><strong>Biosamples</strong></p>
+<ul>
+<li><code>blc13yr</code> (blood child ~ 13.5 years) <span class="grey">[DNAm, SteroidProfile]</span></li>
+</ul>
+<p><strong>Records</strong></p>
+<ul>
+<li><code>subApp-rec13yr</code> (“TrackingTeens” - “App Focus@13”) [record child ~13.5 years]</li>
+</ul>
+</div>
+</div>
+</div>
+<div class="callout callout-style-default callout-warning callout-titled" title="17-22 years">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-10-contents" aria-controls="callout-10" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+17-22 years
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-10" class="callout-10-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>Wiki branch <strong>“Focus op 17”</strong> (73 data files). Despite the name this is the <em>whole-cohort</em> ~18-year assessment, not a Focus sub-study.</p>
+<p><strong>Questionnaires</strong></p>
+<ul>
+<li><code>qum18yr1</code> (questionnaire mother / main caregiver ~ 18 years) [GR1201] <span class="grey">[sections B, C, E, I, J + a “Combined” file]</span></li>
+<li><code>qup18yr</code> (questionnaire partner / other caregiver ~ 18 years) [GR1202] <span class="grey">[sections B, C, D]</span></li>
+<li><code>quc18yr1</code> (questionnaire child ~ 18.4 years, part 1) [GR1203] <span class="grey">[sections B-K]</span></li>
+<li><code>quc18yr2</code> (questionnaire child ~ 18.4 years, part 2) [GR1204] <span class="grey">[sections C, D, E, H, I]</span></li>
+<li><code>quc20yr</code>? (questionnaire child ~ 20.3 years) [GR1222] <span class="orange">“Extra digital questionnaire <em>jongere in 2024</em>”: additional-info questionnaire - keep here?</span></li>
+</ul>
+<p><strong>Center visits</strong></p>
+<ul>
+<li><code>vic18yr</code> (visit child ~ 18 years)
+<ul>
+<li>behaviour, eyes, hearing, teeth &amp; jaw, anthropometry</li>
+<li>[GR1223 <em>administered at the visit</em>] (“Questionnaire Child Visit Focus@17”, CTQ + PMS)</li>
+</ul></li>
+<li><code>vic19yr</code> (visit child ~ 18.7 years) – 2 separate visits?
+<ul>
+<li>BrainMRI + linked pain questionnaire (GR1206)</li>
+</ul></li>
+</ul>
+<p><strong>Biosamples</strong></p>
+<ul>
+<li><code>blc18yr</code> (blood child ~ 18.5 years) <span class="grey">[DNAm]</span></li>
+</ul>
+<p><strong>Records</strong></p>
+<ul>
+<li><code>subApp-rec18yr</code> (recording child ~ 18.5 “App Focus@17”)</li>
+<li><code>subApp-rec19yr</code> (recording child ~ 18.8 - App17_Teeth2 followup)</li>
+<li><code>zch18yr</code> (zip code home ~ 18 years) <span class="grey">[“Neighbourhood Focus@17” = neighbourhood SES derived from the zip code]</span></li>
+</ul>
+</div>
+</div>
+</div>
+<div class="callout callout-style-default callout-warning callout-titled" title="23-25 years">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-11-contents" aria-controls="callout-11" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+23-25 years
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-11" class="callout-11-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>No files on the data wiki yet. The naming follows from the rules above once the assessment ages are fixed: nominal 23/24y <span class="math inline">\(\rightarrow\)</span> median <code>24yr</code>.</p>
 </div>
 </div>
 </div>
 </section>
 <section id="guru-chatbot-development" class="level2">
 <h2 class="anchored" data-anchor-id="guru-chatbot-development">GuRu chatbot development</h2>
-<p>Interactive knowledge base of the measurements in the Generation R study — manually curated by researches (–&gt; method sections)</p>
-<p>Architecture: <code>RAG</code> system based on local LMM</p>
+<p>Interactive knowledge base of the measurements in the Generation R study — manually curated by researchers (–&gt; method sections)</p>
+<p>Architecture: <code>RAG</code> system based on local LLM</p>
 <p>Source <em>truth</em>:</p>
 <ul>
 <li>one <code>YAML</code> file per measure <em>domain</em></li>
@@ -2804,6 +3075,76 @@ Birth
 <li><p><strong>Human-readable.</strong> You can find, read and diff a measure by its name alone.</p></li>
 </ul>
 </section>
+</section>
+<section id="sources-this-protocol-covers" class="level2">
+<h2 class="anchored" data-anchor-id="sources-this-protocol-covers">Sources this protocol covers</h2>
+<p>From the <strong>835</strong> entries scraped from the data wiki (2026-11-27), <strong>764</strong> are data files; the rest are QC documents, syntax and codebooks.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 34%">
+<col style="width: 8%">
+<col style="width: 38%">
+<col style="width: 20%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>wiki branch</th>
+<th style="text-align: right;">files</th>
+<th><code>&lt;wave&gt;</code> comes from</th>
+<th>status</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Generation R › Fetal Period – Years 9-12</td>
+<td style="text-align: right;">417</td>
+<td>the assessment wave</td>
+<td></td>
+</tr>
+<tr class="even">
+<td>Generation R › Focus op 13</td>
+<td style="text-align: right;">80</td>
+<td>the 13-year assessment</td>
+<td></td>
+</tr>
+<tr class="odd">
+<td>Generation R › Focus op 17</td>
+<td style="text-align: right;">71</td>
+<td>the 17-year assessment</td>
+<td></td>
+</tr>
+<tr class="even">
+<td>Omics (genomics, epigenomics)</td>
+<td style="text-align: right;">77</td>
+<td>the sample, <em>not</em> the platform</td>
+<td></td>
+</tr>
+<tr class="odd">
+<td>Biomarker (child + parents)</td>
+<td style="text-align: right;">73</td>
+<td>the <strong>biosample</strong> drawn</td>
+<td></td>
+</tr>
+<tr class="even">
+<td>MRI <span class="grey">across all three phases</span></td>
+<td style="text-align: right;">41</td>
+<td>the visit the scan sits in</td>
+<td></td>
+</tr>
+<tr class="odd">
+<td>Microbiome</td>
+<td style="text-align: right;">5</td>
+<td>the swab / faeces collection</td>
+<td></td>
+</tr>
+<tr class="even">
+<td><strong>total</strong></td>
+<td style="text-align: right;"><strong>764</strong></td>
+<td></td>
+<td></td>
+</tr>
+</tbody>
+</table>
 </section>
 
 </main>

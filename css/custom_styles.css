@@ -415,3 +415,105 @@ shiny-data-frame .shiny-data-grid > table > thead {
     fill: currentColor;
     height: 0.9em;
 }
+
+/* Figure on a subset page */
+.datadive-figure {
+    display: block;
+    width: 100%;
+    max-width: 1200px;
+    height: auto;
+    margin: 20px auto;
+}
+/* =========================================================
+   Welcome page - interactive timeline
+   ========================================================= */
+.tl-header { display: flex; justify-content: space-between; align-items: flex-start;
+             padding: 0 4px 6px 4px; }
+.tl-title { color: var(--genr-blue); margin: 0 0 2px 0; font-weight: 700; }
+.tl-subtitle { color: #6b7280; margin: 0; font-size: 14px; }
+.tl-header-right { text-align: right; color: var(--genr-blue); font-size: 14px; }
+.tl-axis-label { display: block; font-size: 10px; letter-spacing: .08em;
+                 color: #9ca3af; text-transform: uppercase; }
+
+/* The legend stays put while the (very tall) timeline scrolls underneath it.
+   --tl-sticky-top clears the fixed-top navbar: its height is the 100px logo plus the
+   navbar's own padding, and app.py reserves 130px of top padding for it.
+   z-index sits above plotly's modebar (1001) but below Bootstrap's navbar (1030). */
+:root { --tl-sticky-top: 118px; }
+.tl-legend { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 22px;
+             padding: 10px 14px; margin-bottom: 12px; border-radius: 14px;
+             background: var(--background-lightblue); font-size: 13px;
+             position: sticky; top: var(--tl-sticky-top); z-index: 1002;
+             box-shadow: 0 6px 12px -8px rgba(44, 60, 148, .45); }
+.tl-legend-group { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 14px; }
+.tl-legend-right { margin-left: auto; }
+.tl-legend-title { font-size: 10px; letter-spacing: .08em; color: #6b7280;
+                   text-transform: uppercase; margin-right: 4px; }
+.tl-legend-item { display: inline-flex; align-items: center; gap: 6px; color: #374151; }
+.tl-legend-hint { color: #6b7280; font-size: 12px; }
+.tl-dot { width: 11px; height: 11px; border-radius: 50%; display: inline-block; }
+
+.tl-pill-solid, .tl-pill-hatch, .tl-pill-noage {
+    width: 26px; height: 13px; border-radius: 7px; display: inline-block;
+    background: rgba(132,168,204,.45); border: 1px solid var(--genr-lightblue); }
+.tl-pill-hatch { background: repeating-linear-gradient(45deg,
+    rgba(132,168,204,.5) 0 2px, transparent 2px 5px); }
+/* no outline: the wave has no age variable, so the 1-year width is a placeholder */
+.tl-pill-noage { border: none; }
+
+.tl-reset-btn { background: white !important; color: var(--genr-blue) !important;
+                border: 1px solid var(--genr-lightblue) !important; border-radius: 8px; }
+
+.tl-card { border-radius: 16px; border: 1px solid #e5e7eb; }
+
+/* detail panel: a right sidebar that opens on a pill click and is closed by .tl-close */
+.tl-detail-sidebar { background: #fbfcfe !important; overflow-y: auto; }
+.tl-detail-sidebar > .sidebar-content { padding-top: 8px; }
+
+.tl-empty { padding: 28px 8px; text-align: center; }
+.tl-empty-title { color: var(--genr-blue); font-weight: 600; margin-bottom: 6px; }
+.tl-empty-text { color: #6b7280; font-size: 13px; }
+
+.tl-chip-row { margin-bottom: 6px; }
+.tl-close-row { display: flex; justify-content: flex-end; margin-bottom: 2px; }
+.tl-close { color: #9ca3af; text-decoration: none; font-size: 15px; line-height: 1;
+            padding: 2px 6px; border-radius: 6px; }
+.tl-close:hover { color: var(--genr-blue); background: #eef2f7; text-decoration: none; }
+.tl-chip { padding: 3px 12px; border-radius: 999px; font-size: 12px; font-weight: 600; }
+.tl-detail-title { color: var(--genr-blue); margin: 2px 0 2px 0; font-weight: 700; }
+.tl-detail-sub { color: #6b7280; font-size: 13px; margin-bottom: 10px; }
+.tl-warn { background: #ffebd1; color: #b45309; border: 1px solid #fcd9a4;
+           border-radius: 10px; padding: 6px 10px; font-size: 12px; margin-bottom: 8px; }
+
+.tl-field { display: flex; justify-content: space-between; gap: 14px;
+            padding: 7px 0; border-bottom: 1px solid #f1f3f5; }
+.tl-field-label { color: #6b7280; font-size: 12px; flex: 0 0 42%; }
+.tl-field-value { color: #111827; font-size: 13px; text-align: right;
+                  word-break: break-word; }
+
+.tl-section-title { font-size: 10px; letter-spacing: .08em; color: #6b7280;
+                    text-transform: uppercase; margin: 14px 0 6px 0; }
+.tl-content-box { background: #f8fafc; border-radius: 12px; padding: 8px 12px; }
+.tl-content-row { display: flex; justify-content: space-between; padding: 4px 0;
+                  font-size: 13px; }
+.tl-content-name { color: #374151; }
+.tl-content-count { color: var(--genr-blue); font-weight: 600; }
+
+.tl-file-list { list-style: none; padding-left: 0; margin-top: 8px; }
+.tl-file { font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+           font-size: 11.5px; color: #374151; padding: 3px 0;
+           border-bottom: 1px solid #f1f3f5; word-break: break-all; }
+
+.tl-overlap { margin-top: 16px; }
+.tl-overlap-hint { color: #6b7280; font-size: 12px; margin-bottom: 6px; }
+.tl-overlap-btn { width: 100%; background: var(--genr-blue); color: white;
+                  border-radius: 10px; font-weight: 600; }
+.tl-overlap-btn:hover { background: var(--genr-lightblue); color: white; }
+
+.tl-basket { margin-top: 14px; padding: 12px 16px; border-radius: 14px;
+             background: var(--background-lightblue); }
+.tl-basket-row { display: flex; flex-wrap: wrap; gap: 6px; }
+.tl-basket-chip { background: white; border: 1px solid var(--genr-lightblue);
+                  color: var(--genr-blue); border-radius: 999px;
+                  padding: 2px 10px; font-size: 12px; }
+.tl-basket-note { color: #6b7280; font-size: 12px; margin: 8px 0 6px 0; }
