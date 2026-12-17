@@ -1,6 +1,7 @@
 import re
 import pandas as pd
 from datetime import datetime
+from pathlib import Path
 from htmltools import span
 # from shiny import ui
 
@@ -9,13 +10,32 @@ from htmltools import span
 
 # Single source of truth for the variable table.
 # Columns: variable, label, type, n, summary, files, n_files
-METADATA_FILE = 'assets/variable_metadata_20261009.parquet'
+#
+# The newest extract in assets/ is picked up automatically, the same way the data-wiki
+# page picks its scrape (definitions/datawiki_page_ui.py), so dropping a new
+# variable_metadata_<date>.parquet in there is all that is needed to update the app.
+INPUT_DIR = Path(__file__).parent.parent / 'assets'
+METADATA_FILES = list(INPUT_DIR.glob('variable_metadata_*.parquet'))
+
+if not METADATA_FILES:
+    raise FileNotFoundError(
+        f'No matching variable_metadata_*.parquet files found in {INPUT_DIR}.')
+
+
+def extract_date(p: Path) -> str:
+    """YYYYMMDD from the filename, dashes tolerated, '' when there is no date."""
+    m = re.search(r'variable_metadata_(\d{4}-?\d{2}-?\d{2})', p.stem)
+    return m.group(1).replace('-', '') if m else ''
+
+
+# Most recent file
+METADATA_FILE = max(METADATA_FILES, key=extract_date)
 metadata_table = pd.read_parquet(METADATA_FILE)
 
-# Date embedded in the parquet filename (YYYYMMDD) -> e.g. "09 October 2026"
-_date_match = re.search(r'(\d{8})', METADATA_FILE)
-update_date = (datetime.strptime(_date_match.group(1), '%Y%m%d').strftime('%d %B %Y')
-               if _date_match else '')
+# Date embedded in the parquet filename (YYYYMMDD) -> e.g. "27 November 2026"
+_file_date = extract_date(METADATA_FILE)
+update_date = (datetime.strptime(_file_date, '%Y%m%d').strftime('%d %B %Y')
+               if _file_date else '')
 
 # --- References (validated questionnaires) are not part of this source for now ---
 # metadata_table['questionnaire'] = [ui.markdown(f'<a href="{doi}" target="_blank">{q_name}</a>') if pd.notna(q_name)
